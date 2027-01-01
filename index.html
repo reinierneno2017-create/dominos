@@ -37,7 +37,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .small{font-size:.8rem;color:var(--muted)}
 .hidden{display:none!important}
 
-/* ===== HERO ===== */
 .hero{text-align:center;padding:10px 0 22px}
 .hero-domino{display:inline-flex;flex-direction:column;gap:5px;padding:7px;background:linear-gradient(160deg,#fff 0%,#f0ece4 50%,#e0dcd2 100%);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.9);position:relative;margin-bottom:16px;animation:float 4s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -51,7 +50,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .logo-bot{font-size:1.4rem;font-weight:800;letter-spacing:.42em;color:#e5e7eb;text-transform:uppercase;margin-top:8px;padding-left:.42em;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
 .tagline{color:var(--muted);font-size:.88rem;margin:12px 0 0;letter-spacing:.03em}
 
-/* ===== MENÚ ===== */
 .menu-btn{display:flex;align-items:center;gap:14px;width:100%;padding:15px 18px;margin-bottom:10px;background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid #2a3342;border-radius:14px;color:var(--text);font-size:1rem;font-weight:700;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
 .menu-btn:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(245,158,11,.25)}
 .menu-btn .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:1.35rem;flex-shrink:0;background:linear-gradient(145deg,#2a3342,#1a1f28);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
@@ -61,10 +59,8 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .footer-credit{text-align:center;color:var(--muted);font-size:.82rem;margin-top:28px;letter-spacing:.04em}
 .footer-credit b{color:var(--gold2);font-weight:800;letter-spacing:.03em}
 
-/* ===== CARDS ===== */
 .card{background:linear-gradient(145deg,#1a1f28,#14181f);border:1px solid #2a3342;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 
-/* ===== SALA ESPERA ===== */
 .code-box{background:radial-gradient(ellipse at 50% 0%,rgba(99,102,241,.15) 0%,transparent 70%),linear-gradient(145deg,#1a1f28,#14181f);border:2px dashed var(--accent);border-radius:16px;padding:24px;text-align:center;margin-bottom:14px;box-shadow:0 4px 20px rgba(99,102,241,.15)}
 .code-box .lbl{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
 .code-box .code{font-size:2.4rem;font-weight:900;letter-spacing:.2em;background:linear-gradient(180deg,#c7d2fe,#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:ui-monospace,'SF Mono',Menlo,monospace;filter:drop-shadow(0 2px 8px rgba(99,102,241,.45))}
@@ -78,11 +74,16 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .seat-badge{font-size:.68rem;padding:3px 9px;border-radius:999px;background:#242c38;color:var(--muted);font-weight:800;letter-spacing:.06em}
 .seat-badge.host{background:linear-gradient(145deg,#fbbf24,#d97706);color:#000}
 
-/* ===== JUEGO ===== */
 #status{padding:12px 16px;border-radius:12px;text-align:center;font-weight:800;font-size:.95rem;margin-bottom:10px;letter-spacing:.02em;background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.3);transition:all .25s ease}
 #status.mine{background:linear-gradient(145deg,#f59e0b,#d97706);border-color:var(--gold2);color:#000;box-shadow:0 0 24px rgba(245,158,11,.45),0 2px 6px rgba(0,0,0,.3)}
 #status.win{background:linear-gradient(145deg,#22c55e,#16a34a);border-color:#4ade80;color:#000;box-shadow:0 0 24px rgba(34,197,94,.45),0 2px 6px rgba(0,0,0,.3)}
 #status.auto-pass{background:linear-gradient(145deg,#4b5563,#374151);border-color:#6b7280;color:#fff;box-shadow:0 0 20px rgba(107,114,128,.35),0 2px 6px rgba(0,0,0,.3)}
+
+#connStatus{font-size:.72rem;color:var(--muted);text-align:center;margin-bottom:8px;min-height:16px;font-weight:600}
+#connStatus.ok{color:var(--ok)}
+#connStatus.err{color:var(--bad)}
+.refresh-row{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.refresh-row button{padding:6px 14px;font-size:.78rem}
 
 #players{display:grid;gap:8px;margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .pcard{background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid #2a3342;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:all .2s ease}
@@ -94,7 +95,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .mini-back-tile{width:8px;height:14px;border-radius:2px;background:linear-gradient(160deg,#3a4155,#1e2430);border:1px solid #4a5266;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .hidden-preview .more{font-size:.72rem;color:var(--muted);margin-left:2px;font-weight:700}
 
-/* ===== MESA ===== */
 #board{
   display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
   gap:3px;min-height:120px;padding:16px;
@@ -110,14 +110,12 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 #board.empty{justify-content:center}
 #board.empty::before{content:"Mesa vacía";color:rgba(255,255,255,.5);font-size:.95rem;font-style:italic;letter-spacing:.06em}
 
-/* ===== RACK ===== */
 #myHandWrap{background:linear-gradient(180deg,#1a1f28 0%,#12161d 100%);border:1px solid #2a3342;border-top:3px solid var(--gold);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 -2px 12px rgba(245,158,11,.1),0 4px 16px rgba(0,0,0,.4)}
 #myHandWrap .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}
 #myHand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:74px;align-items:center}
 #actions{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
 #actions button{padding:11px 22px;font-size:.95rem}
 
-/* ===== FICHAS ===== */
 .tile{
   display:inline-flex;gap:3px;padding:4px;border-radius:8px;
   background:linear-gradient(160deg,#fff 0%,#f4f1ea 50%,#e8e4da 100%);
@@ -135,7 +133,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .tile-v{flex-direction:column}
 .tile-v::after{left:5px;right:5px;top:50%;bottom:auto;width:auto;height:1px;transform:translateY(-50%)}
 
-/* ===== ANIMACIÓN FICHA ===== */
 .tile.placing{animation:tileDrop .42s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes tileDrop{0%{transform:translateY(70px) scale(.55) rotate(-6deg);opacity:0}65%{transform:translateY(-5px) scale(1.08) rotate(1deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
 .tile.placing-left{animation:tileFromLeft .42s cubic-bezier(.34,1.56,.64,1) both}
@@ -145,7 +142,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .tile.placing-center{animation:tileCenter .48s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes tileCenter{0%{transform:scale(.25) rotate(-25deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 
-/* ===== TOAST ===== */
 .toast{
   position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);
   background:rgba(20,24,32,.95);color:#fff;padding:11px 20px;
@@ -158,7 +154,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ===== OVERLAYS ===== */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:50;padding:16px;animation:fadeIn .2s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .modal{background:linear-gradient(145deg,#1a1f28,#14181f);border:1px solid #2a3342;border-radius:16px;padding:24px;text-align:center;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:popIn .22s ease}
@@ -166,11 +161,10 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .modal h2{margin-bottom:14px}
 .modal button{margin:5px}
 
-/* ===== ADMIN ===== */
-.admin-modal{max-width:540px;text-align:left}
+.admin-modal{max-width:540px;text-align:left;max-height:80vh;overflow-y:auto}
 .admin-modal h2{text-align:center;color:var(--gold);margin-bottom:14px}
 .admin-player{margin-bottom:12px;padding:12px;border-radius:10px;background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid #2a3342}
-.admin-name{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.admin-name{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .admin-name .badge{font-size:.68rem;padding:3px 9px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;letter-spacing:.05em}
 .admin-tiles{display:flex;flex-wrap:wrap;gap:5px}
 .admin-tiles .tile{padding:3px;gap:2px}
@@ -280,6 +274,10 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 
 <div id="game" class="screen">
   <div id="status"></div>
+  <div id="connStatus"></div>
+  <div class="refresh-row">
+    <button class="sec" onclick="manualRefresh()">🔄 Actualizar</button>
+  </div>
   <div id="players"></div>
   <div id="board"></div>
   <div id="myHandWrap">
@@ -330,14 +328,10 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 <script>
 "use strict";
 
-/* ============ CONFIGURACIÓN ============ */
 const SUPABASE_URL = 'https://rankuxasuwlhprwhwgdw.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_BwG5ov0wXl1UWtjDGb2hzw_d4IsW0rg';
-
-/* ⚠️ CAMBIA ESTA CONTRASEÑA por la tuya. Es la del panel admin oculto. */
 const ADMIN_PASSWORD = 'NenoAdmin2026';
 
-/* ============ CONSTANTES ============ */
 const TILES = [];
 for(let a=0;a<=6;a++) for(let b=a;b<=6;b++) TILES.push({a,b});
 TILES.forEach((t,i)=>t.id=i);
@@ -347,15 +341,13 @@ const PIPS = {
   6:[[1,1],[2,1],[3,1],[1,3],[2,3],[3,3]]
 };
 
-/* ============ ESTADO ============ */
 let G=null, MODE='local', LOCAL_TYPE='ia', MY=-1;
-let sb=null, gameId=null, sub=null, pollTimer=null;
-let adminOpen=false, adminAuthed=false;
+let sb=null, gameId=null, pollTimer=null;
+let adminOpen=false, adminAuthed=false, adminFetching=false;
 let currentScreen='menu', pendingTile=null, createMaxPlayers=2;
 let prevBoardIds=[], prevBoardLen=0;
 let autoPassTimer=null;
 
-/* ============ UTILIDADES ============ */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pips(t){return t.a+t.b}
 function canPlay(state,tile){
@@ -368,7 +360,6 @@ function showScreen(id){
   currentScreen=id;
 }
 
-/* ============ TOAST ============ */
 let toastTimer=null;
 function showToast(msg){
   if(toastTimer) clearTimeout(toastTimer);
@@ -384,7 +375,13 @@ function showToast(msg){
   toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
 }
 
-/* ============ LÓGICA ============ */
+function updateConnStatus(msg, cls){
+  const el=document.getElementById('connStatus');
+  if(!el) return;
+  el.textContent=msg||'';
+  el.className=cls||'';
+}
+
 function newGame(names){
   const tiles=TILES.map(t=>({...t}));
   shuffle(tiles);
@@ -450,7 +447,6 @@ function passTurn(state,playerIdx){
   return true;
 }
 
-/* ============ AUTO-PASS ============ */
 function cancelAutoPass(){
   if(autoPassTimer){clearTimeout(autoPassTimer);autoPassTimer=null}
 }
@@ -482,7 +478,6 @@ function scheduleAutoPass(){
   },1300);
 }
 
-/* ============ IA ============ */
 function aiTurn(){
   const idx=G.turn;
   const p=G.players[idx];
@@ -500,12 +495,9 @@ function aiTurn(){
       side=canL?'left':'right';
     }
     play(G,idx,tile.id,side);
-  } else {
-    passTurn(G,idx);
-  }
+  } else passTurn(G,idx);
 }
 
-/* ============ RENDER ============ */
 function makeTileEl(tile){
   const el=document.createElement('div');
   el.className='tile';
@@ -641,7 +633,6 @@ function render(){
   scheduleAutoPass();
 }
 
-/* ============ INTERACCIÓN ============ */
 function onTileClick(tile){
   if(!canAct()||!canPlay(G,tile)) return;
   cancelAutoPass();
@@ -676,7 +667,6 @@ function afterAction(){
   if(MODE==='online') syncState();
 }
 
-/* ============ MODO LOCAL ============ */
 function startLocal(type){
   cancelAutoPass();
   LOCAL_TYPE=type;MODE='local';
@@ -686,7 +676,6 @@ function startLocal(type){
   showScreen('game');render();
 }
 
-/* ============ SUPABASE ============ */
 async function initSupabase(){
   if(sb) return true;
   if(!window.supabase){
@@ -694,7 +683,7 @@ async function initSupabase(){
       const s=document.createElement('script');
       s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
       s.onload=res;
-      s.onerror=()=>rej(new Error('No se pudo cargar Supabase (necesitas internet)'));
+      s.onerror=()=>rej(new Error('No se pudo cargar Supabase'));
       document.head.appendChild(s);
     });
   }
@@ -723,7 +712,8 @@ async function createGame(){
     gameId=code;MY=0;G=state;MODE='online';
     prevBoardIds=[];prevBoardLen=0;cancelAutoPass();
     subscribe();showWaiting();
-  }catch(e){msg.textContent='Error: '+e.message}
+    updateConnStatus('✅ Sala creada. Comparte el código.', 'ok');
+  }catch(e){msg.textContent='Error: '+e.message; updateConnStatus('❌ '+e.message,'err')}
 }
 async function joinGame(){
   const msg=document.getElementById('joinMsg');msg.textContent='';
@@ -732,8 +722,9 @@ async function joinGame(){
     const name=(document.getElementById('joinName').value.trim()||'Invitado').slice(0,16);
     const code=document.getElementById('joinCode').value.trim().toUpperCase();
     if(!code||code.length!==6) throw new Error('Código inválido');
-    const {data,error}=await sb.from('games').select('*').eq('id',code).single();
-    if(error||!data) throw new Error('Sala no encontrada');
+    const {data,error}=await sb.from('games').select('*').eq('id',code).maybeSingle();
+    if(error) throw new Error('Error al buscar: '+error.message);
+    if(!data) throw new Error('Sala no encontrada');
     const state=data.state;
     if(state.status!=='waiting') throw new Error('La partida ya comenzó');
     const seat=state.players.findIndex(p=>!p.connected);
@@ -749,60 +740,102 @@ async function joinGame(){
       state.turn=determineStart(state.players);
     }
     const {error:e2}=await sb.from('games').update({state}).eq('id',code);
-    if(e2) throw e2;
+    if(e2) throw new Error('Error al guardar: '+e2.message);
     gameId=code;MY=seat;G=state;MODE='online';
     prevBoardIds=[];prevBoardLen=0;cancelAutoPass();
     subscribe();
     if(state.status==='playing'){showScreen('game');render()}
     else showWaiting();
-  }catch(e){msg.textContent='Error: '+e.message}
+  }catch(e){msg.textContent='Error: '+e.message; updateConnStatus('❌ '+e.message,'err')}
 }
 
-/* ============ POLLING (reemplaza Realtime) ============ */
 function subscribe(){
-  if(sub && sb){ sb.removeChannel(sub); sub = null; }
-  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
-
-  pollTimer = setInterval(async () => {
-    if(!gameId || !sb || MODE !== 'online' || !G) return;
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null}
+  updateConnStatus(`🔄 Sync iniciado · v${G?.version||0}`, '');
+  pollTimer=setInterval(async()=>{
+    if(!gameId||!sb||MODE!=='online'||!G) return;
     try{
-      const { data, error } = await sb.from('games').select('state').eq('id', gameId).single();
-      if(error || !data) return;
-      let ns = data.state;
-      if(typeof ns === 'string'){ try{ ns = JSON.parse(ns); }catch(e){ return; } }
+      const {data,error}=await sb.from('games').select('state').eq('id',gameId).maybeSingle();
+      if(error){
+        console.error('[poll] error:',error);
+        updateConnStatus('❌ '+error.message,'err');
+        return;
+      }
+      if(!data){updateConnStatus('❌ Sala no encontrada','err');return}
+      let ns=data.state;
+      if(typeof ns==='string'){try{ns=JSON.parse(ns)}catch(e){return}}
       if(!ns) return;
-      if((ns.version||0) <= (G.version||0)) return;
-
-      const oldPassCount = G.passCount || 0;
-      const newPassCount = ns.passCount || 0;
-
-      G = ns;
-
-      if(currentScreen === 'waiting' && G.status === 'playing'){
-        prevBoardIds = []; prevBoardLen = 0;
+      const srvV=ns.version||0;
+      const myV=G.version||0;
+      if(srvV<=myV){
+        updateConnStatus(`✅ v${myV} · srv v${srvV}`,'ok');
+        return;
+      }
+      console.log('[poll] actualizando',{myV,srvV});
+      const oldPassCount=G.passCount||0;
+      const newPassCount=ns.passCount||0;
+      G=ns;
+      if(currentScreen==='waiting'&&G.status==='playing'){
+        prevBoardIds=[];prevBoardLen=0;
         showScreen('game');
       }
-      if(currentScreen === 'waiting') renderWaiting();
-      if(currentScreen === 'game') render();
+      if(currentScreen==='waiting') renderWaiting();
+      if(currentScreen==='game') render();
       if(adminOpen) renderAdmin();
-
-      if(newPassCount > oldPassCount && G.status === 'playing'){
-        const passerIdx = (G.turn - 1 + G.players.length) % G.players.length;
-        if(passerIdx !== MY){
-          showToast(`${G.players[passerIdx].name} pasó`);
-        }
+      updateConnStatus(`✅ v${G.version}`,'ok');
+      if(newPassCount>oldPassCount && G.status==='playing'){
+        const passerIdx=(G.turn-1+G.players.length)%G.players.length;
+        if(passerIdx!==MY) showToast(`${G.players[passerIdx].name} pasó`);
       }
-    }catch(e){ /* silencioso */ }
-  }, 1800);
+    }catch(e){
+      console.error('[poll] excepción:',e);
+      updateConnStatus('❌ '+e.message,'err');
+    }
+  },1800);
 }
 
 async function syncState(){
   if(MODE!=='online'||!sb||!gameId) return;
   G.version=(G.version||0)+1;
-  await sb.from('games').update({state:G,updated_at:new Date().toISOString()}).eq('id',gameId);
+  const {error}=await sb.from('games').update({state:G,updated_at:new Date().toISOString()}).eq('id',gameId);
+  if(error){
+    console.error('[sync] error:',error);
+    updateConnStatus('❌ sync: '+error.message,'err');
+    showToast('Error al sincronizar: '+error.message);
+  } else {
+    updateConnStatus(`✅ enviado v${G.version}`,'ok');
+  }
 }
 
-/* ============ SALA ESPERA ============ */
+async function manualRefresh(){
+  if(MODE!=='online'||!sb||!gameId){showToast('Solo en modo online');return}
+  updateConnStatus('🔄 Actualizando manualmente...','');
+  try{
+    const {data,error}=await sb.from('games').select('state').eq('id',gameId).maybeSingle();
+    if(error){updateConnStatus('❌ '+error.message,'err');showToast('Error: '+error.message);return}
+    if(!data){updateConnStatus('❌ Sala no encontrada','err');return}
+    let ns=data.state;
+    if(typeof ns==='string'){try{ns=JSON.parse(ns)}catch(e){}}
+    if(ns && (ns.version||0)>(G.version||0)){
+      G=ns;
+      if(currentScreen==='waiting'&&G.status==='playing'){
+        prevBoardIds=[];prevBoardLen=0;
+        showScreen('game');
+      }
+      if(currentScreen==='game') render();
+      if(adminOpen) renderAdmin();
+      updateConnStatus(`✅ v${G.version}`,'ok');
+      showToast('Actualizado');
+    } else {
+      updateConnStatus(`✅ v${G.version} (sin cambios)`,'ok');
+      showToast('Sin cambios');
+    }
+  }catch(e){
+    updateConnStatus('❌ '+e.message,'err');
+    showToast('Error: '+e.message);
+  }
+}
+
 function showWaiting(){
   document.getElementById('waitCode').textContent=gameId;
   renderWaiting();
@@ -828,7 +861,6 @@ function copyCode(ev){
   }).catch(()=>{});
 }
 
-/* ============ ADMIN ============ */
 function setupAdminTrigger(el){
   let count=0,timer=null;
   el.addEventListener('click',()=>{
@@ -858,9 +890,45 @@ function closeAdmin(){
   adminOpen=false;
   document.getElementById('adminPanel').classList.add('hidden');
 }
-function renderAdmin(){
+async function renderAdmin(){
   const c=document.getElementById('adminContent');
-  if(!G){c.innerHTML='<p style="text-align:center;color:var(--muted)">No hay partida activa</p>';return}
+  if(!G){
+    if(adminFetching) return;
+    if(!sb){
+      c.innerHTML='<p style="text-align:center;color:var(--muted)">Sin conexión a Supabase. Crea o únete a una sala primero.</p>';
+      return;
+    }
+    adminFetching=true;
+    c.innerHTML='<p style="text-align:center;color:var(--muted)">Consultando Supabase...</p>';
+    try{
+      const {data,error}=await sb.from('games').select('id,state,updated_at').order('updated_at',{ascending:false}).limit(15);
+      if(error) throw error;
+      if(!data||data.length===0){
+        c.innerHTML='<p style="text-align:center;color:var(--muted)">No hay partidas en Supabase</p>';
+        adminFetching=false;return;
+      }
+      let html=`<p class="small" style="text-align:center;margin-bottom:10px">Partidas en Supabase (${data.length})</p>`;
+      data.forEach(g=>{
+        let st=g.state;
+        if(typeof st==='string'){try{st=JSON.parse(st)}catch(e){}}
+        const players=(st?.players||[]).filter(p=>p.connected).map(p=>p.name).join(', ')||'—';
+        const status=st?.status||'?';
+        const version=st?.version||0;
+        const boardLen=st?.board?.length||0;
+        const turn=st?.turn??'?';
+        const turnName=st?.players?.[turn]?.name||'?';
+        html+=`<div class="admin-player">
+          <div class="admin-name"><span>Sala ${g.id}</span><span class="small">${status} · v${version}</span></div>
+          <div class="small">Jugadores: ${players}</div>
+          <div class="small">Turno: ${turnName} · Mesa: ${boardLen} fichas</div>
+        </div>`;
+      });
+      c.innerHTML=html;
+    }catch(e){
+      c.innerHTML=`<p style="text-align:center;color:var(--bad)">Error: ${e.message}</p>`;
+    }
+    adminFetching=false;return;
+  }
   let html=`<p class="small" style="text-align:center;margin-bottom:12px">Sala: <b>${gameId||'local'}</b> · Turno: <b>${G.players[G.turn]?.name||'—'}</b></p>`;
   G.players.forEach((p,i)=>{
     if(!p.connected) return;
@@ -877,21 +945,19 @@ function renderAdmin(){
   });
 }
 
-/* ============ NAVEGACIÓN ============ */
 function backToMenu(){
   cancelAutoPass();
-  if(sub&&sb){sb.removeChannel(sub);sub=null}
   if(pollTimer){clearInterval(pollTimer);pollTimer=null}
   G=null;MODE='local';gameId=null;MY=-1;
-  adminOpen=false;adminAuthed=false;
+  adminOpen=false;adminAuthed=false;adminFetching=false;
   prevBoardIds=[];prevBoardLen=0;
   document.getElementById('adminPanel').classList.add('hidden');
   document.getElementById('winOverlay').classList.add('hidden');
+  updateConnStatus('','');
   showScreen('menu');
 }
 function closeWin(){document.getElementById('winOverlay').classList.add('hidden')}
 
-/* ============ INICIO ============ */
 pickPlayers(2);
 setupAdminTrigger(document.getElementById('menuTitle'));
 setupAdminTrigger(document.getElementById('status'));

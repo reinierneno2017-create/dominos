@@ -58,7 +58,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .menu-btn .txt{display:flex;flex-direction:column;gap:2px}
 .menu-btn .txt small{font-weight:500;color:var(--muted);font-size:.78rem;letter-spacing:0}
 
-/* Crédito */
 .footer-credit{text-align:center;color:var(--muted);font-size:.82rem;margin-top:28px;letter-spacing:.04em}
 .footer-credit b{color:var(--gold2);font-weight:800;letter-spacing:.03em}
 
@@ -83,13 +82,17 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 #status{padding:12px 16px;border-radius:12px;text-align:center;font-weight:800;font-size:.95rem;margin-bottom:10px;letter-spacing:.02em;background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.3);transition:all .25s ease}
 #status.mine{background:linear-gradient(145deg,#f59e0b,#d97706);border-color:var(--gold2);color:#000;box-shadow:0 0 24px rgba(245,158,11,.45),0 2px 6px rgba(0,0,0,.3)}
 #status.win{background:linear-gradient(145deg,#22c55e,#16a34a);border-color:#4ade80;color:#000;box-shadow:0 0 24px rgba(34,197,94,.45),0 2px 6px rgba(0,0,0,.3)}
+#status.auto-pass{background:linear-gradient(145deg,#4b5563,#374151);border-color:#6b7280;color:#fff;box-shadow:0 0 20px rgba(107,114,128,.35),0 2px 6px rgba(0,0,0,.3)}
 
 #players{display:grid;gap:8px;margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .pcard{background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid #2a3342;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:all .2s ease}
 .pcard.active{border-color:var(--gold);background:linear-gradient(145deg,#2a2418,#1a1608);box-shadow:0 0 0 1px var(--gold) inset,0 0 20px rgba(245,158,11,.25),0 2px 6px rgba(0,0,0,.3)}
 .pcard .pn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pcard .pc{color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0;font-weight:700}
+.pcard .pc{color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0;font-weight:700;font-size:.8rem}
 .pcard.active .pc{color:var(--gold2)}
+.hidden-preview{display:inline-flex;gap:2px;align-items:center;flex-shrink:0}
+.mini-back-tile{width:8px;height:14px;border-radius:2px;background:linear-gradient(160deg,#3a4155,#1e2430);border:1px solid #4a5266;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.hidden-preview .more{font-size:.72rem;color:var(--muted);margin-left:2px;font-weight:700}
 
 /* ===== MESA ===== */
 #board{
@@ -141,6 +144,19 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 @keyframes tileFromRight{0%{transform:translateX(90px) scale(.55);opacity:0}65%{transform:translateX(-6px) scale(1.06);opacity:1}100%{transform:translateX(0) scale(1);opacity:1}}
 .tile.placing-center{animation:tileCenter .48s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes tileCenter{0%{transform:scale(.25) rotate(-25deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);
+  background:rgba(20,24,32,.95);color:#fff;padding:11px 20px;
+  border-radius:24px;font-weight:700;font-size:.9rem;
+  border:1px solid #3a4255;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+  z-index:100;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;
+  max-width:90%;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ===== OVERLAYS ===== */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:50;padding:16px;animation:fadeIn .2s ease}
@@ -337,6 +353,7 @@ let sb=null, gameId=null, sub=null;
 let adminOpen=false, adminAuthed=false;
 let currentScreen='menu', pendingTile=null, createMaxPlayers=2;
 let prevBoardIds=[], prevBoardLen=0;
+let autoPassTimer=null;
 
 /* ============ UTILIDADES ============ */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -349,6 +366,22 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   currentScreen=id;
+}
+
+/* ============ TOAST ============ */
+let toastTimer=null;
+function showToast(msg){
+  if(toastTimer) clearTimeout(toastTimer);
+  let el=document.getElementById('toastEl');
+  if(!el){
+    el=document.createElement('div');
+    el.id='toastEl';
+    el.className='toast';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg;
+  requestAnimationFrame(()=>el.classList.add('show'));
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
 }
 
 /* ============ LÓGICA ============ */
@@ -417,6 +450,39 @@ function passTurn(state,playerIdx){
   return true;
 }
 
+/* ============ AUTO-PASS ============ */
+function cancelAutoPass(){
+  if(autoPassTimer){clearTimeout(autoPassTimer);autoPassTimer=null}
+}
+function scheduleAutoPass(){
+  if(autoPassTimer) return;
+  if(!G||G.status!=='playing') return;
+  const idx=G.turn;
+  const p=G.players[idx];
+  if(!p||!p.connected) return;
+  const playable=p.hand.some(t=>canPlay(G,t));
+  if(playable||G.pile.length>0) return;
+
+  /* Solo el dueño de este turno ejecuta el pase */
+  if(MODE==='online'&&idx!==MY) return;
+  if(MODE==='local'&&LOCAL_TYPE==='ia'&&p.name==='IA') return;
+
+  const statusEl=document.getElementById('status');
+  const isMe=(MODE==='online'&&idx===MY)||(MODE==='local'&&LOCAL_TYPE!=='ia');
+  if(statusEl){
+    statusEl.textContent=isMe?'⏭️ Sin jugadas — pasando turno...':`⏭️ ${p.name} pasa turno...`;
+    statusEl.className='auto-pass';
+  }
+
+  autoPassTimer=setTimeout(()=>{
+    autoPassTimer=null;
+    if(!G||G.status!=='playing'||G.turn!==idx) return;
+    passTurn(G,idx);
+    if(MODE==='online') showToast('Pasaste turno');
+    afterAction();
+  },1300);
+}
+
 /* ============ IA ============ */
 function aiTurn(){
   const idx=G.turn;
@@ -435,7 +501,9 @@ function aiTurn(){
       side=canL?'left':'right';
     }
     play(G,idx,tile.id,side);
-  } else passTurn(G,idx);
+  } else {
+    passTurn(G,idx);
+  }
 }
 
 /* ============ RENDER ============ */
@@ -470,18 +538,20 @@ function getMyHand(){
 function render(){
   if(!G) return;
   const statusEl=document.getElementById('status');
-  statusEl.className='';
+
+  /* Estado normal (puede ser sobreescrito por auto-pass) */
   if(G.status==='finished'){
+    statusEl.className='win';
     const w=G.winner!==null?G.players[G.winner].name:'—';
     statusEl.textContent=`🏆 Ganó ${w}`;
-    statusEl.classList.add('win');
     if(document.getElementById('winOverlay').classList.contains('hidden')){
       const totalPips=G.players.map(p=>p.hand.reduce((s,t)=>s+pips(t),0));
       document.getElementById('winTitle').textContent=`🏆 Ganó ${w}`;
       document.getElementById('winText').innerHTML='Puntos restantes:<br>'+G.players.map((p,i)=>`<b>${p.name}</b>: ${totalPips[i]}`).join('<br>');
       document.getElementById('winOverlay').classList.remove('hidden');
     }
-  } else {
+  } else if(!autoPassTimer){
+    statusEl.className='';
     const mine=canAct();
     statusEl.textContent=mine?'🎯 Tu turno':'⏳ Turno de '+G.players[G.turn].name;
     if(mine) statusEl.classList.add('mine');
@@ -531,8 +601,18 @@ function render(){
     if(!p.connected&&MODE==='online') return;
     const d=document.createElement('div');
     d.className='pcard'+(i===G.turn?' active':'');
-    const nameHtml=(MODE==='online'&&i===MY)?'<span class="pn">Tú</span>':`<span class="pn">${p.name}</span>`;
-    d.innerHTML=`${nameHtml}<span class="pc">${p.hand.length} 🁫</span>`;
+    const isMe=(MODE==='online'&&i===MY);
+    const nameHtml=isMe?'<span class="pn">Tú</span>':`<span class="pn">${p.name}</span>`;
+    if(MODE==='online' && !isMe){
+      /* Rival: solo dorso, nunca puntos */
+      let back='';
+      const show=Math.min(p.hand.length,3);
+      for(let k=0;k<show;k++) back+='<span class="mini-back-tile"></span>';
+      if(p.hand.length>3) back+=`<span class="more">+${p.hand.length-3}</span>`;
+      d.innerHTML=`${nameHtml}<span class="hidden-preview">${back}</span>`;
+    } else {
+      d.innerHTML=`${nameHtml}<span class="pc">${p.hand.length} fichas</span>`;
+    }
     playersEl.appendChild(d);
   });
 
@@ -555,26 +635,26 @@ function render(){
   /* ---- ACCIONES ---- */
   const actionsEl=document.getElementById('actions');
   actionsEl.innerHTML='';
-  if(canAct()){
+  if(canAct() && !autoPassTimer){
     const hasPlayable=hand.some(t=>canPlay(G,t));
-    if(!hasPlayable){
-      if(G.pile.length>0){
-        const b=document.createElement('button');
-        b.textContent=`Robar (${G.pile.length})`;
-        b.onclick=onDraw;actionsEl.appendChild(b);
-      } else {
-        const b=document.createElement('button');
-        b.textContent='Pasar';
-        b.onclick=onPass;actionsEl.appendChild(b);
-      }
+    if(!hasPlayable && G.pile.length>0){
+      const b=document.createElement('button');
+      b.textContent=`Robar (${G.pile.length})`;
+      b.onclick=onDraw;actionsEl.appendChild(b);
     }
+    /* Si pile está vacía y no hay jugada, auto-pass se encarga */
   }
+
   if(adminOpen) renderAdmin();
+
+  /* Auto-pass al final, cuando todo está dibujado */
+  scheduleAutoPass();
 }
 
 /* ============ INTERACCIÓN ============ */
 function onTileClick(tile){
   if(!canAct()||!canPlay(G,tile)) return;
+  cancelAutoPass();
   const playerIdx=MODE==='online'?MY:G.turn;
   if(G.board.length===0){play(G,playerIdx,tile.id,'first');afterAction();return}
   const canL=tile.a===G.leftValue||tile.b===G.leftValue;
@@ -594,12 +674,8 @@ function chooseSide(side){
 }
 function onDraw(){
   if(!canAct()) return;
+  cancelAutoPass();
   drawTile(G,MODE==='online'?MY:G.turn);
-  afterAction();
-}
-function onPass(){
-  if(!canAct()) return;
-  passTurn(G,MODE==='online'?MY:G.turn);
   afterAction();
 }
 function afterAction(){
@@ -612,6 +688,7 @@ function afterAction(){
 
 /* ============ MODO LOCAL ============ */
 function startLocal(type){
+  cancelAutoPass();
   LOCAL_TYPE=type;MODE='local';
   const names=type==='ia'?['Tú','IA']:['Jugador 1','Jugador 2'];
   G=newGame(names);
@@ -653,8 +730,8 @@ async function createGame(){
     const state={players,pile:[],board:[],leftValue:null,rightValue:null,turn:0,status:'waiting',winner:null,passCount:0,version:0,maxPlayers:createMaxPlayers};
     const {error}=await sb.from('games').insert({id:code,state});
     if(error) throw error;
-    gameId=code;MY=0;G=state;
-    prevBoardIds=[];prevBoardLen=0;
+    gameId=code;MY=0;G=state;MODE='online';
+    prevBoardIds=[];prevBoardLen=0;cancelAutoPass();
     subscribe();showWaiting();
   }catch(e){msg.textContent='Error: '+e.message}
 }
@@ -683,8 +760,8 @@ async function joinGame(){
     }
     const {error:e2}=await sb.from('games').update({state}).eq('id',code);
     if(e2) throw e2;
-    gameId=code;MY=seat;G=state;
-    prevBoardIds=[];prevBoardLen=0;
+    gameId=code;MY=seat;G=state;MODE='online';
+    prevBoardIds=[];prevBoardLen=0;cancelAutoPass();
     subscribe();
     if(state.status==='playing'){showScreen('game');render()}
     else showWaiting();
@@ -696,6 +773,9 @@ function subscribe(){
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:`id=eq.${gameId}`},payload=>{
       const ns=payload.new.state;
       if((ns.version||0)>(G.version||0)){
+        const oldPassCount=G.passCount||0;
+        const newPassCount=ns.passCount||0;
+
         G=ns;
         if(currentScreen==='waiting'&&G.status==='playing'){
           prevBoardIds=[];prevBoardLen=0;
@@ -704,6 +784,14 @@ function subscribe(){
         if(currentScreen==='waiting') renderWaiting();
         if(currentScreen==='game') render();
         if(adminOpen) renderAdmin();
+
+        /* Aviso de pase a los demás */
+        if(newPassCount>oldPassCount && G.status==='playing'){
+          const passerIdx=(G.turn - 1 + G.players.length) % G.players.length;
+          if(passerIdx!==MY){
+            showToast(`${G.players[passerIdx].name} pasó`);
+          }
+        }
       }
     }).subscribe();
 }
@@ -790,6 +878,7 @@ function renderAdmin(){
 
 /* ============ NAVEGACIÓN ============ */
 function backToMenu(){
+  cancelAutoPass();
   if(sub&&sb){sb.removeChannel(sub);sub=null}
   G=null;MODE='local';gameId=null;MY=-1;
   adminOpen=false;adminAuthed=false;

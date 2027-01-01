@@ -24,7 +24,7 @@ body{
 button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 18px;background:var(--accent);color:#fff;font-weight:700;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease}
 button:hover:not(:disabled){filter:brightness(1.12)}
 button:active:not(:disabled){transform:scale(.97)}
-button:disabled{opacity:.35;cursor:not-allowed}
+button:disabled{opacity:.4;cursor:not-allowed}
 button.sec{background:linear-gradient(145deg,#1e2430,#161a22);color:var(--text);border:1px solid var(--line)}
 button.sec:hover:not(:disabled){border-color:var(--gold)}
 input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%;transition:border-color .15s}
@@ -95,7 +95,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .mini-back-tile{width:9px;height:16px;border-radius:2px;background:linear-gradient(160deg,#3a4155,#1e2430);border:1px solid #4a5266;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .hidden-preview .more{font-size:.72rem;color:var(--muted);margin-left:2px;font-weight:700}
 
-/* ===== MESA GRANDE ===== */
 #board{
   display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
   gap:4px;min-height:180px;padding:14px 12px;
@@ -122,7 +121,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 #actions{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
 #actions button{padding:11px 22px;font-size:.95rem}
 
-/* ===== FICHAS (MÁS GRANDES) ===== */
 .tile{
   display:inline-flex;gap:3px;padding:4px;border-radius:9px;
   background:linear-gradient(160deg,#fff 0%,#f4f1ea 50%,#e8e4da 100%);
@@ -182,7 +180,6 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 .err{color:var(--bad);font-size:.85rem;margin-top:8px;font-weight:600}
 .admin-actions{text-align:center;margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
-/* ===== MÓVIL ===== */
 @media(max-width:480px){
   body{padding:10px;padding-bottom:28px}
   .logo-top{font-size:2.4rem}
@@ -315,7 +312,10 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
   <div class="modal">
     <h2 id="winTitle">🏆 ¡Ganaste!</h2>
     <p id="winText" style="color:var(--muted);line-height:1.6"></p>
-    <button onclick="closeWin()">Ver mesa</button>
+    <p id="rematchStatus" style="color:var(--gold2);font-size:.85rem;margin:10px 0;min-height:20px;font-weight:600"></p>
+    <button onclick="requestRematch()" id="rematchBtn">🔄 Revancha</button>
+    <button onclick="forceRematch()" id="forceRematchBtn" class="sec" style="display:none">⚡ Forzar</button>
+    <button class="sec" onclick="closeWin()">Ver mesa</button>
     <button class="sec" onclick="backToMenu()">Salir al menú</button>
   </div>
 </div>
@@ -363,6 +363,7 @@ let adminOpen=false, adminAuthed=false, adminFetching=false;
 let currentScreen='menu', pendingTile=null, createMaxPlayers=2;
 let prevBoardIds=[], prevBoardLen=0;
 let autoPassTimer=null;
+let winOverlayDismissed=false;
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pips(t){return t.a+t.b}
@@ -404,7 +405,8 @@ function newGame(names){
   const players=names.map(n=>({name:n,connected:true,hand:tiles.splice(0,7)}));
   const st=determineStart(players);
   return {players,pile:tiles,board:[],leftValue:null,rightValue:null,
-    turn:st,status:'playing',winner:null,passCount:0,version:0,maxPlayers:names.length};
+    turn:st,status:'playing',winner:null,passCount:0,version:0,maxPlayers:names.length,
+    rematch:[]};
 }
 function determineStart(players){
   let st=0,best=-1;
@@ -542,19 +544,119 @@ function getMyHand(){
   return G.players[G.turn]?.hand||[];
 }
 
+/* ============ REVANCHA ============ */
+function getRematchStatusText(){
+  if(!G||G.status!=='finished'||MODE!=='online') return '';
+  const rematch=G.rematch||[];
+  if(rematch.length===0) return '';
+  const connectedIndices=[];
+  G.players.forEach((p,i)=>{if(p.connected) connectedIndices.push(i)});
+  const total=connectedIndices.length;
+  const voted=rematch.length;
+  if(rematch.includes(MY)){
+    const pending=total-voted;
+    if(pending>0) return `✓ Ya votaste. Esperando a ${pending} jugador${pending>1?'es':''}...`;
+    return '¡Todos listos!';
+  }
+  const names=rematch.map(i=>G.players[i].name).join(', ');
+  return `Quieren revancha: ${names} (${voted}/${total})`;
+}
+
+function checkRematchComplete(){
+  if(!G||G.status!=='finished') return false;
+  const connectedIndices=[];
+  G.players.forEach((p,i)=>{if(p.connected) connectedIndices.push(i)});
+  const rematch=G.rematch||[];
+  return connectedIndices.every(i=>rematch.includes(i));
+}
+
+function resetGameForRematch(){
+  const tiles=TILES.map(t=>({...t}));
+  shuffle(tiles);
+  G.players.forEach(p=>{p.hand=tiles.splice(0,7)});
+  G.pile=tiles;
+  G.board=[];
+  G.leftValue=null;
+  G.rightValue=null;
+  G.turn=determineStart(G.players);
+  G.status='playing';
+  G.winner=null;
+  G.passCount=0;
+  G.rematch=[];
+  prevBoardIds=[];
+  prevBoardLen=0;
+  winOverlayDismissed=false;
+  cancelAutoPass();
+}
+
+async function requestRematch(){
+  if(!G||G.status!=='finished') return;
+  if(MODE==='online'){
+    if(MY<0) return;
+    G.rematch=G.rematch||[];
+    if(G.rematch.includes(MY)) return;
+    G.rematch.push(MY);
+    if(checkRematchComplete()){
+      resetGameForRematch();
+      showToast('¡Nueva partida!');
+    }
+    await syncState();
+    render();
+  } else {
+    resetGameForRematch();
+    render();
+  }
+}
+
+async function forceRematch(){
+  if(!G||G.status!=='finished') return;
+  if(MODE!=='online') return;
+  if(MY!==0) return;
+  resetGameForRematch();
+  await syncState();
+  render();
+  showToast('¡Nueva partida forzada!');
+}
+
 function render(){
   if(!G) return;
+  if(!G.rematch) G.rematch=[];
+
+  if(G.status!=='finished'){
+    winOverlayDismissed=false;
+    const wo=document.getElementById('winOverlay');
+    if(wo&&!wo.classList.contains('hidden')) wo.classList.add('hidden');
+  }
+
   const statusEl=document.getElementById('status');
 
   if(G.status==='finished'){
     statusEl.className='win';
     const w=G.winner!==null?G.players[G.winner].name:'—';
-    statusEl.textContent=`🏆 Ganó ${w}`;
-    if(document.getElementById('winOverlay').classList.contains('hidden')){
-      const totalPips=G.players.map(p=>p.hand.reduce((s,t)=>s+pips(t),0));
-      document.getElementById('winTitle').textContent=`🏆 Ganó ${w}`;
-      document.getElementById('winText').innerHTML='Puntos restantes:<br>'+G.players.map((p,i)=>`<b>${p.name}</b>: ${totalPips[i]}`).join('<br>');
-      document.getElementById('winOverlay').classList.remove('hidden');
+    const isWinner=MODE==='online'&&G.winner===MY;
+    statusEl.textContent=isWinner?'🏆 ¡Ganaste!':`🏆 Ganó ${w}`;
+
+    const winOverlay=document.getElementById('winOverlay');
+    const totalPips=G.players.map(p=>p.hand.reduce((s,t)=>s+pips(t),0));
+    document.getElementById('winTitle').textContent=isWinner?'🏆 ¡Ganaste!':`🏆 Ganó ${w}`;
+    document.getElementById('winText').innerHTML='Puntos restantes:<br>'+G.players.map((p,i)=>`<b>${p.name}</b>: ${totalPips[i]}`).join('<br>');
+
+    const rematchStatusEl=document.getElementById('rematchStatus');
+    if(rematchStatusEl) rematchStatusEl.textContent=getRematchStatusText();
+
+    const rematchBtn=document.getElementById('rematchBtn');
+    if(rematchBtn){
+      const hasVoted=MODE==='online'&&(G.rematch||[]).includes(MY);
+      rematchBtn.disabled=hasVoted;
+      rematchBtn.textContent=hasVoted?'✓ Revancha pedida':'🔄 Revancha';
+    }
+    const forceBtn=document.getElementById('forceRematchBtn');
+    if(forceBtn){
+      forceBtn.style.display=(MODE==='online'&&MY===0)?'inline-block':'none';
+    }
+
+    if(!winOverlayDismissed){
+      winOverlay.classList.remove('hidden');
     }
   } else if(!autoPassTimer){
     statusEl.className='';
@@ -604,7 +706,7 @@ function render(){
   G.players.forEach((p,i)=>{
     if(!p.connected&&MODE==='online') return;
     const d=document.createElement('div');
-    d.className='pcard'+(i===G.turn?' active':'');
+    d.className='pcard'+(i===G.turn&&G.status==='playing'?' active':'');
     const isMe=(MODE==='online'&&i===MY);
     const nameHtml=isMe?'<span class="pn">Tú</span>':`<span class="pn">${p.name}</span>`;
     if(MODE==='online' && !isMe){
@@ -634,9 +736,35 @@ function render(){
   }
   document.getElementById('handLbl').textContent = MODE==='online'?'Tu mano':(G.players[G.turn].name+' — mano actual');
 
+  /* ============ ACCIONES ============ */
   const actionsEl=document.getElementById('actions');
   actionsEl.innerHTML='';
-  if(canAct() && !autoPassTimer){
+
+  if(G.status==='finished'){
+    const hasVoted=MODE==='online'&&(G.rematch||[]).includes(MY);
+    const rb=document.createElement('button');
+    rb.textContent=hasVoted?'✓ Revancha pedida':'🔄 Revancha';
+    rb.disabled=hasVoted;
+    rb.onclick=requestRematch;
+    actionsEl.appendChild(rb);
+
+    if(MODE==='online'&&MY===0){
+      const fb=document.createElement('button');
+      fb.textContent='⚡ Forzar';
+      fb.className='sec';
+      fb.onclick=forceRematch;
+      actionsEl.appendChild(fb);
+    }
+
+    const info=getRematchStatusText();
+    if(info){
+      const div=document.createElement('div');
+      div.className='small';
+      div.style.cssText='text-align:center;margin-top:8px;width:100%';
+      div.textContent=info;
+      actionsEl.appendChild(div);
+    }
+  } else if(canAct() && !autoPassTimer){
     const hasPlayable=hand.some(t=>canPlay(G,t));
     if(!hasPlayable && G.pile.length>0){
       const b=document.createElement('button');
@@ -689,6 +817,7 @@ function startLocal(type){
   const names=type==='ia'?['Tú','IA']:['Jugador 1','Jugador 2'];
   G=newGame(names);
   prevBoardIds=[];prevBoardLen=0;
+  winOverlayDismissed=false;
   showScreen('game');render();
 }
 
@@ -722,11 +851,11 @@ async function createGame(){
     const code=Math.random().toString(36).substring(2,8).toUpperCase();
     const players=[];
     for(let i=0;i<createMaxPlayers;i++) players.push({name:i===0?hostName:('Jugador '+(i+1)),connected:i===0,hand:[]});
-    const state={players,pile:[],board:[],leftValue:null,rightValue:null,turn:0,status:'waiting',winner:null,passCount:0,version:0,maxPlayers:createMaxPlayers};
+    const state={players,pile:[],board:[],leftValue:null,rightValue:null,turn:0,status:'waiting',winner:null,passCount:0,version:0,maxPlayers:createMaxPlayers,rematch:[]};
     const {error}=await sb.from('games').insert({id:code,state});
     if(error) throw error;
     gameId=code;MY=0;G=state;MODE='online';
-    prevBoardIds=[];prevBoardLen=0;cancelAutoPass();
+    prevBoardIds=[];prevBoardLen=0;winOverlayDismissed=false;cancelAutoPass();
     subscribe();showWaiting();
     updateConnStatus('✅ Sala creada. Comparte el código.', 'ok');
   }catch(e){msg.textContent='Error: '+e.message; updateConnStatus('❌ '+e.message,'err')}
@@ -747,6 +876,7 @@ async function joinGame(){
     if(seat===-1) throw new Error('Sala llena');
     state.players[seat].name=name;state.players[seat].connected=true;
     state.version=(state.version||0)+1;
+    if(!state.rematch) state.rematch=[];
     const filled=state.players.filter(p=>p.connected).length;
     if(filled===state.maxPlayers){
       const tiles=TILES.map(t=>({...t}));shuffle(tiles);
@@ -758,7 +888,7 @@ async function joinGame(){
     const {error:e2}=await sb.from('games').update({state}).eq('id',code);
     if(e2) throw new Error('Error al guardar: '+e2.message);
     gameId=code;MY=seat;G=state;MODE='online';
-    prevBoardIds=[];prevBoardLen=0;cancelAutoPass();
+    prevBoardIds=[];prevBoardLen=0;winOverlayDismissed=false;cancelAutoPass();
     subscribe();
     if(state.status==='playing'){showScreen('game');render()}
     else showWaiting();
@@ -791,6 +921,7 @@ function subscribe(){
       const oldPassCount=G.passCount||0;
       const newPassCount=ns.passCount||0;
       G=ns;
+      if(!G.rematch) G.rematch=[];
       if(currentScreen==='waiting'&&G.status==='playing'){
         prevBoardIds=[];prevBoardLen=0;
         showScreen('game');
@@ -834,6 +965,7 @@ async function manualRefresh(){
     if(typeof ns==='string'){try{ns=JSON.parse(ns)}catch(e){}}
     if(ns && (ns.version||0)>(G.version||0)){
       G=ns;
+      if(!G.rematch) G.rematch=[];
       if(currentScreen==='waiting'&&G.status==='playing'){
         prevBoardIds=[];prevBoardLen=0;
         showScreen('game');
@@ -907,12 +1039,10 @@ function closeAdmin(){
   document.getElementById('adminPanel').classList.add('hidden');
 }
 
-/* ============ ADMIN (MEJORADO) ============ */
 async function renderAdmin(){
   const c=document.getElementById('adminContent');
   if(!c) return;
 
-  /* CASO 1: hay partida activa en memoria local */
   if(G){
     let html=`<p class="small" style="text-align:center;margin-bottom:12px">Sala: <b>${gameId||'local'}</b> · Turno: <b>${G.players[G.turn]?.name||'—'}</b> · Estado: <b>${G.status}</b></p>`;
     G.players.forEach((p,i)=>{
@@ -941,7 +1071,6 @@ async function renderAdmin(){
     return;
   }
 
-  /* CASO 2: no hay partida activa local — consultar Supabase */
   if(adminFetching) return;
   if(!sb){
     c.innerHTML='<p style="text-align:center;color:var(--muted)">Sin conexión a Supabase. Crea o únete a una sala primero.</p>';
@@ -959,7 +1088,6 @@ async function renderAdmin(){
       return;
     }
 
-    /* Preparar datos */
     const games=[];
     data.forEach(g=>{
       let st=g.state;
@@ -969,7 +1097,6 @@ async function renderAdmin(){
       games.push({id:g.id, state:st, players});
     });
 
-    /* Construir HTML */
     let html=`<p class="small" style="text-align:center;margin-bottom:10px">Últimas ${games.length} partida(s) en Supabase</p>`;
     games.forEach(({id,state,players})=>{
       html+=`<div class="admin-player">
@@ -993,7 +1120,6 @@ async function renderAdmin(){
     });
     c.innerHTML=html;
 
-    /* Renderizar fichas */
     games.forEach(({id,state,players})=>{
       players.forEach((p,i)=>{
         const cont=document.getElementById(`adminTiles_${id}_${i}`);
@@ -1017,12 +1143,16 @@ function backToMenu(){
   G=null;MODE='local';gameId=null;MY=-1;
   adminOpen=false;adminAuthed=false;adminFetching=false;
   prevBoardIds=[];prevBoardLen=0;
+  winOverlayDismissed=false;
   document.getElementById('adminPanel').classList.add('hidden');
   document.getElementById('winOverlay').classList.add('hidden');
   updateConnStatus('','');
   showScreen('menu');
 }
-function closeWin(){document.getElementById('winOverlay').classList.add('hidden')}
+function closeWin(){
+  document.getElementById('winOverlay').classList.add('hidden');
+  winOverlayDismissed=true;
+}
 
 pickPlayers(2);
 setupAdminTrigger(document.getElementById('menuTitle'));

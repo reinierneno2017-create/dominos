@@ -84,6 +84,7 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 #connStatus.err{color:var(--bad)}
 .refresh-row{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
 .refresh-row button{padding:6px 14px;font-size:.78rem}
+#soundToggle{padding:6px 12px;font-size:1rem;min-width:44px}
 
 #players{display:grid;gap:8px;margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .pcard{background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid #2a3342;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:all .2s ease}
@@ -289,6 +290,7 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
   <div id="connStatus"></div>
   <div class="refresh-row">
     <button class="sec" onclick="manualRefresh()">🔄 Actualizar</button>
+    <button class="sec" id="soundToggle" onclick="toggleSound()">🔊</button>
   </div>
   <div id="players"></div>
   <div id="board"></div>
@@ -348,6 +350,141 @@ const SUPABASE_URL = 'https://rankuxasuwlhprwhwgdw.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_BwG5ov0wXl1UWtjDGb2hzw_d4IsW0rg';
 const ADMIN_PASSWORD = 'NenoAdmin2026';
 
+/* ============ SONIDO (Web Audio API) ============ */
+const Sound = {
+  ctx: null,
+  enabled: true,
+
+  ensure(){
+    if(!this.ctx){
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return false;
+        this.ctx = new AC();
+      }catch(e){ return false; }
+    }
+    if(this.ctx.state === 'suspended'){
+      this.ctx.resume().catch(()=>{});
+    }
+    return !!this.ctx;
+  },
+
+  noise(duration, filterFreq, gain){
+    if(!this.enabled || !this.ensure()) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++) data[i] = Math.random()*2 - 1;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = filterFreq;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    source.connect(filter);
+    filter.connect(g);
+    g.connect(ctx.destination);
+    source.start(now);
+    source.stop(now + duration);
+  },
+
+  tone(freq, duration, type, gain, delay){
+    if(!this.enabled || !this.ensure()) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gain, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+
+  sweep(freqStart, freqEnd, duration, type, gain){
+    if(!this.enabled || !this.ensure()) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freqStart, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1,freqEnd), now + duration);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+
+  play(type){
+    if(!this.enabled) return;
+    switch(type){
+      case 'tile':
+        // clac: golpe seco + caída de tono
+        this.noise(0.06, 900, 0.35);
+        this.sweep(700, 180, 0.08, 'sine', 0.18);
+        break;
+      case 'pass':
+        // tump grave y suave
+        this.sweep(220, 80, 0.22, 'sine', 0.22);
+        break;
+      case 'draw':
+        // pop ascendente
+        this.sweep(380, 720, 0.09, 'sine', 0.14);
+        break;
+      case 'turn':
+        // dos notas suaves
+        this.tone(660, 0.10, 'sine', 0.14, 0);
+        this.tone(880, 0.14, 'sine', 0.14, 0.09);
+        break;
+      case 'win':
+        // arpegio mayor ascendente
+        this.tone(523, 0.14, 'triangle', 0.20, 0);
+        this.tone(659, 0.14, 'triangle', 0.20, 0.11);
+        this.tone(784, 0.14, 'triangle', 0.20, 0.22);
+        this.tone(1047, 0.42, 'triangle', 0.24, 0.33);
+        break;
+      case 'lose':
+        // dos notas descendentes
+        this.tone(440, 0.18, 'triangle', 0.15, 0);
+        this.tone(330, 0.30, 'triangle', 0.15, 0.16);
+        break;
+      case 'click':
+        this.noise(0.03, 2200, 0.10);
+        break;
+      case 'error':
+        this.sweep(320, 160, 0.16, 'square', 0.10);
+        break;
+    }
+  }
+};
+
+function toggleSound(){
+  Sound.enabled = !Sound.enabled;
+  try{ localStorage.setItem('dominoSound', Sound.enabled ? '1' : '0'); }catch(e){}
+  updateSoundButton();
+  if(Sound.enabled) Sound.play('click');
+}
+function updateSoundButton(){
+  const btn = document.getElementById('soundToggle');
+  if(btn) btn.textContent = Sound.enabled ? '🔊' : '🔇';
+}
+
+/* Desbloquear AudioContext con el primer gesto del usuario */
+document.addEventListener('pointerdown', () => { Sound.ensure(); });
+document.addEventListener('keydown', () => { Sound.ensure(); });
+
+/* ============ CONSTANTES ============ */
 const TILES = [];
 for(let a=0;a<=6;a++) for(let b=a;b<=6;b++) TILES.push({a,b});
 TILES.forEach((t,i)=>t.id=i);
@@ -365,6 +502,58 @@ let prevBoardIds=[], prevBoardLen=0;
 let autoPassTimer=null;
 let winOverlayDismissed=false;
 
+/* Seguimiento para sonidos */
+let sndInit=false, sndBoardLen=0, sndPassCount=0, sndPileLen=0, sndTurn=-1, sndStatus='';
+
+function resetSoundTracking(){
+  sndInit=false;
+  sndBoardLen=0; sndPassCount=0; sndPileLen=0; sndTurn=-1; sndStatus='';
+}
+
+function detectSoundEvents(){
+  if(!G) return;
+  const curBoardLen = G.board.length;
+  const curPassCount = G.passCount || 0;
+  const curPileLen = G.pile.length;
+
+  if(!sndInit){
+    sndBoardLen = curBoardLen;
+    sndPassCount = curPassCount;
+    sndPileLen = curPileLen;
+    sndTurn = G.turn;
+    sndStatus = G.status;
+    sndInit = true;
+    return;
+  }
+
+  /* Ficha colocada */
+  if(curBoardLen > sndBoardLen) Sound.play('tile');
+
+  /* Robo del pozo */
+  if(curPileLen < sndPileLen && G.status === 'playing') Sound.play('draw');
+
+  /* Pase */
+  if(curPassCount > sndPassCount) Sound.play('pass');
+
+  /* Turno del jugador */
+  if(MODE === 'online' && G.status === 'playing' && G.turn === MY && sndTurn !== MY){
+    Sound.play('turn');
+  }
+
+  /* Fin de partida */
+  if(G.status === 'finished' && sndStatus !== 'finished'){
+    const iWon = MODE === 'online' ? (G.winner === MY) : true;
+    Sound.play(iWon ? 'win' : 'lose');
+  }
+
+  sndBoardLen = curBoardLen;
+  sndPassCount = curPassCount;
+  sndPileLen = curPileLen;
+  sndTurn = G.turn;
+  sndStatus = G.status;
+}
+
+/* ============ UTILIDADES ============ */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pips(t){return t.a+t.b}
 function canPlay(state,tile){
@@ -587,6 +776,7 @@ function resetGameForRematch(){
   prevBoardLen=0;
   winOverlayDismissed=false;
   cancelAutoPass();
+  resetSoundTracking();
 }
 
 async function requestRematch(){
@@ -736,7 +926,6 @@ function render(){
   }
   document.getElementById('handLbl').textContent = MODE==='online'?'Tu mano':(G.players[G.turn].name+' — mano actual');
 
-  /* ============ ACCIONES ============ */
   const actionsEl=document.getElementById('actions');
   actionsEl.innerHTML='';
 
@@ -775,6 +964,9 @@ function render(){
 
   if(adminOpen) renderAdmin();
   scheduleAutoPass();
+
+  /* Detectar cambios y reproducir sonidos */
+  detectSoundEvents();
 }
 
 function onTileClick(tile){
@@ -818,6 +1010,7 @@ function startLocal(type){
   G=newGame(names);
   prevBoardIds=[];prevBoardLen=0;
   winOverlayDismissed=false;
+  resetSoundTracking();
   showScreen('game');render();
 }
 
@@ -856,6 +1049,7 @@ async function createGame(){
     if(error) throw error;
     gameId=code;MY=0;G=state;MODE='online';
     prevBoardIds=[];prevBoardLen=0;winOverlayDismissed=false;cancelAutoPass();
+    resetSoundTracking();
     subscribe();showWaiting();
     updateConnStatus('✅ Sala creada. Comparte el código.', 'ok');
   }catch(e){msg.textContent='Error: '+e.message; updateConnStatus('❌ '+e.message,'err')}
@@ -889,6 +1083,7 @@ async function joinGame(){
     if(e2) throw new Error('Error al guardar: '+e2.message);
     gameId=code;MY=seat;G=state;MODE='online';
     prevBoardIds=[];prevBoardLen=0;winOverlayDismissed=false;cancelAutoPass();
+    resetSoundTracking();
     subscribe();
     if(state.status==='playing'){showScreen('game');render()}
     else showWaiting();
@@ -924,6 +1119,7 @@ function subscribe(){
       if(!G.rematch) G.rematch=[];
       if(currentScreen==='waiting'&&G.status==='playing'){
         prevBoardIds=[];prevBoardLen=0;
+        resetSoundTracking();
         showScreen('game');
       }
       if(currentScreen==='waiting') renderWaiting();
@@ -968,6 +1164,7 @@ async function manualRefresh(){
       if(!G.rematch) G.rematch=[];
       if(currentScreen==='waiting'&&G.status==='playing'){
         prevBoardIds=[];prevBoardLen=0;
+        resetSoundTracking();
         showScreen('game');
       }
       if(currentScreen==='game') render();
@@ -1144,6 +1341,7 @@ function backToMenu(){
   adminOpen=false;adminAuthed=false;adminFetching=false;
   prevBoardIds=[];prevBoardLen=0;
   winOverlayDismissed=false;
+  resetSoundTracking();
   document.getElementById('adminPanel').classList.add('hidden');
   document.getElementById('winOverlay').classList.add('hidden');
   updateConnStatus('','');
@@ -1154,9 +1352,17 @@ function closeWin(){
   winOverlayDismissed=true;
 }
 
+/* ============ INICIO ============ */
 pickPlayers(2);
 setupAdminTrigger(document.getElementById('menuTitle'));
 setupAdminTrigger(document.getElementById('status'));
+
+/* Preferencia de sonido guardada */
+try{
+  const saved = localStorage.getItem('dominoSound');
+  if(saved === '0') Sound.enabled = false;
+}catch(e){}
+updateSoundButton();
 </script>
 </body>
 </html>

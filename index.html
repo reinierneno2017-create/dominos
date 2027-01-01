@@ -349,7 +349,7 @@ const PIPS = {
 
 /* ============ ESTADO ============ */
 let G=null, MODE='local', LOCAL_TYPE='ia', MY=-1;
-let sb=null, gameId=null, sub=null;
+let sb=null, gameId=null, sub=null, pollTimer=null;
 let adminOpen=false, adminAuthed=false;
 let currentScreen='menu', pendingTile=null, createMaxPlayers=2;
 let prevBoardIds=[], prevBoardLen=0;
@@ -463,7 +463,6 @@ function scheduleAutoPass(){
   const playable=p.hand.some(t=>canPlay(G,t));
   if(playable||G.pile.length>0) return;
 
-  /* Solo el dueño de este turno ejecuta el pase */
   if(MODE==='online'&&idx!==MY) return;
   if(MODE==='local'&&LOCAL_TYPE==='ia'&&p.name==='IA') return;
 
@@ -539,7 +538,6 @@ function render(){
   if(!G) return;
   const statusEl=document.getElementById('status');
 
-  /* Estado normal (puede ser sobreescrito por auto-pass) */
   if(G.status==='finished'){
     statusEl.className='win';
     const w=G.winner!==null?G.players[G.winner].name:'—';
@@ -557,7 +555,6 @@ function render(){
     if(mine) statusEl.classList.add('mine');
   }
 
-  /* ---- MESA ---- */
   const boardEl=document.getElementById('board');
   boardEl.innerHTML='';
   boardEl.classList.toggle('empty',G.board.length===0);
@@ -594,7 +591,6 @@ function render(){
   prevBoardIds=curIds;
   prevBoardLen=curLen;
 
-  /* ---- JUGADORES ---- */
   const playersEl=document.getElementById('players');
   playersEl.innerHTML='';
   G.players.forEach((p,i)=>{
@@ -604,7 +600,6 @@ function render(){
     const isMe=(MODE==='online'&&i===MY);
     const nameHtml=isMe?'<span class="pn">Tú</span>':`<span class="pn">${p.name}</span>`;
     if(MODE==='online' && !isMe){
-      /* Rival: solo dorso, nunca puntos */
       let back='';
       const show=Math.min(p.hand.length,3);
       for(let k=0;k<show;k++) back+='<span class="mini-back-tile"></span>';
@@ -616,7 +611,6 @@ function render(){
     playersEl.appendChild(d);
   });
 
-  /* ---- MANO ---- */
   const handEl=document.getElementById('myHand');
   handEl.innerHTML='';
   const hand=getMyHand();
@@ -632,7 +626,6 @@ function render(){
   }
   document.getElementById('handLbl').textContent = MODE==='online'?'Tu mano':(G.players[G.turn].name+' — mano actual');
 
-  /* ---- ACCIONES ---- */
   const actionsEl=document.getElementById('actions');
   actionsEl.innerHTML='';
   if(canAct() && !autoPassTimer){
@@ -642,12 +635,9 @@ function render(){
       b.textContent=`Robar (${G.pile.length})`;
       b.onclick=onDraw;actionsEl.appendChild(b);
     }
-    /* Si pile está vacía y no hay jugada, auto-pass se encarga */
   }
 
   if(adminOpen) renderAdmin();
-
-  /* Auto-pass al final, cuando todo está dibujado */
   scheduleAutoPass();
 }
 
@@ -767,34 +757,45 @@ async function joinGame(){
     else showWaiting();
   }catch(e){msg.textContent='Error: '+e.message}
 }
+
+/* ============ POLLING (reemplaza Realtime) ============ */
 function subscribe(){
-  if(sub) sb.removeChannel(sub);
-  sub=sb.channel('game-'+gameId)
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:`id=eq.${gameId}`},payload=>{
-      const ns=payload.new.state;
-      if((ns.version||0)>(G.version||0)){
-        const oldPassCount=G.passCount||0;
-        const newPassCount=ns.passCount||0;
+  if(sub && sb){ sb.removeChannel(sub); sub = null; }
+  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
 
-        G=ns;
-        if(currentScreen==='waiting'&&G.status==='playing'){
-          prevBoardIds=[];prevBoardLen=0;
-          showScreen('game');
-        }
-        if(currentScreen==='waiting') renderWaiting();
-        if(currentScreen==='game') render();
-        if(adminOpen) renderAdmin();
+  pollTimer = setInterval(async () => {
+    if(!gameId || !sb || MODE !== 'online' || !G) return;
+    try{
+      const { data, error } = await sb.from('games').select('state').eq('id', gameId).single();
+      if(error || !data) return;
+      let ns = data.state;
+      if(typeof ns === 'string'){ try{ ns = JSON.parse(ns); }catch(e){ return; } }
+      if(!ns) return;
+      if((ns.version||0) <= (G.version||0)) return;
 
-        /* Aviso de pase a los demás */
-        if(newPassCount>oldPassCount && G.status==='playing'){
-          const passerIdx=(G.turn - 1 + G.players.length) % G.players.length;
-          if(passerIdx!==MY){
-            showToast(`${G.players[passerIdx].name} pasó`);
-          }
+      const oldPassCount = G.passCount || 0;
+      const newPassCount = ns.passCount || 0;
+
+      G = ns;
+
+      if(currentScreen === 'waiting' && G.status === 'playing'){
+        prevBoardIds = []; prevBoardLen = 0;
+        showScreen('game');
+      }
+      if(currentScreen === 'waiting') renderWaiting();
+      if(currentScreen === 'game') render();
+      if(adminOpen) renderAdmin();
+
+      if(newPassCount > oldPassCount && G.status === 'playing'){
+        const passerIdx = (G.turn - 1 + G.players.length) % G.players.length;
+        if(passerIdx !== MY){
+          showToast(`${G.players[passerIdx].name} pasó`);
         }
       }
-    }).subscribe();
+    }catch(e){ /* silencioso */ }
+  }, 1800);
 }
+
 async function syncState(){
   if(MODE!=='online'||!sb||!gameId) return;
   G.version=(G.version||0)+1;
@@ -880,6 +881,7 @@ function renderAdmin(){
 function backToMenu(){
   cancelAutoPass();
   if(sub&&sb){sb.removeChannel(sub);sub=null}
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null}
   G=null;MODE='local';gameId=null;MY=-1;
   adminOpen=false;adminAuthed=false;
   prevBoardIds=[];prevBoardLen=0;

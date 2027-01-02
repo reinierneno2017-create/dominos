@@ -89,12 +89,25 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 #players{display:grid;gap:8px;margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .pcard{background:linear-gradient(145deg,#1e2430,#161a22);border:1px solid #2a3342;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:all .2s ease}
 .pcard.active{border-color:var(--gold);background:linear-gradient(145deg,#2a2418,#1a1608);box-shadow:0 0 0 1px var(--gold) inset,0 0 20px rgba(245,158,11,.25),0 2px 6px rgba(0,0,0,.3)}
+.pcard.team-0{border-left:3px solid #f59e0b}
+.pcard.team-1{border-left:3px solid #6366f1}
+.pcard.team-0.active{border-left-color:#fbbf24}
+.pcard.team-1.active{border-left-color:#818cf8}
 .pcard .pn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pcard .pc{color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0;font-weight:700;font-size:.8rem}
 .pcard.active .pc{color:var(--gold2)}
 .hidden-preview{display:inline-flex;gap:2px;align-items:center;flex-shrink:0}
 .mini-back-tile{width:9px;height:16px;border-radius:2px;background:linear-gradient(160deg,#3a4155,#1e2430);border:1px solid #4a5266;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .hidden-preview .more{font-size:.72rem;color:var(--muted);margin-left:2px;font-weight:700}
+
+.team-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;
+  font-size:.7rem;font-weight:900;flex-shrink:0;
+}
+.team-badge.team-0{background:linear-gradient(145deg,#fbbf24,#d97706);color:#000;box-shadow:0 0 8px rgba(245,158,11,.5)}
+.team-badge.team-1{background:linear-gradient(145deg,#818cf8,#4f46e5);color:#fff;box-shadow:0 0 8px rgba(99,102,241,.5)}
+.name-area{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
 
 #board{
   display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
@@ -117,7 +130,11 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
 #board.empty::before{content:"Mesa vacía";color:rgba(255,255,255,.5);font-size:1rem;font-style:italic;letter-spacing:.06em}
 
 #myHandWrap{background:linear-gradient(180deg,#1a1f28 0%,#12161d 100%);border:1px solid #2a3342;border-top:3px solid var(--gold);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 -2px 12px rgba(245,158,11,.1),0 4px 16px rgba(0,0,0,.4)}
-#myHandWrap .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}
+#myHandWrap.team-0{border-top-color:#f59e0b}
+#myHandWrap.team-1{border-top-color:#818cf8}
+.hand-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.hand-header .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:0}
+.sort-btn{padding:5px 12px!important;font-size:.72rem!important;border-radius:9px!important}
 #myHand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:96px;align-items:center}
 #actions{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
 #actions button{padding:11px 22px;font-size:.95rem}
@@ -233,7 +250,7 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
   </button>
   <button class="menu-btn" onclick="showScreen('createRoom')">
     <span class="ic">🌐</span>
-    <span class="txt"><span>Crear sala online</span><small>2, 3 o 4 jugadores</small></span>
+    <span class="txt"><span>Crear sala online</span><small>2, 3 o 4 jugadores · 2 vs 2</small></span>
   </button>
   <button class="menu-btn" onclick="showScreen('joinRoom')">
     <span class="ic">🔑</span>
@@ -251,6 +268,10 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
       <button class="sec" id="pick2" onclick="pickPlayers(2)" style="flex:1;padding:16px">2</button>
       <button class="sec" id="pick3" onclick="pickPlayers(3)" style="flex:1;padding:16px">3</button>
       <button class="sec" id="pick4" onclick="pickPlayers(4)" style="flex:1;padding:16px">4</button>
+    </div>
+    <div id="teamModeRow" style="display:none;gap:8px;margin-bottom:16px">
+      <button class="sec" id="pickSolo" onclick="pickTeamMode(false)" style="flex:1;padding:14px;font-size:.9rem">👤 Sin equipos</button>
+      <button class="sec" id="pickTeams" onclick="pickTeamMode(true)" style="flex:1;padding:14px;font-size:.9rem">👥 2 vs 2</button>
     </div>
     <input id="hostName" placeholder="Tu nombre" value="Host" style="margin-bottom:12px">
     <button onclick="createGame()" style="width:100%">Crear sala y obtener código</button>
@@ -295,7 +316,10 @@ h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.01em}
   <div id="players"></div>
   <div id="board"></div>
   <div id="myHandWrap">
-    <div class="lbl" id="handLbl">Tu mano</div>
+    <div class="hand-header">
+      <span class="lbl" id="handLbl">Tu mano</span>
+      <button class="sec sort-btn" onclick="sortMyHand()" title="Ordenar mi mano">🔀 Ordenar</button>
+    </div>
     <div id="myHand"></div>
   </div>
   <div id="actions"></div>
@@ -350,11 +374,10 @@ const SUPABASE_URL = 'https://rankuxasuwlhprwhwgdw.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_BwG5ov0wXl1UWtjDGb2hzw_d4IsW0rg';
 const ADMIN_PASSWORD = 'NenoAdmin2026';
 
-/* ============ SONIDO (Web Audio API) ============ */
+/* ============ SONIDO ============ */
 const Sound = {
   ctx: null,
   enabled: true,
-
   ensure(){
     if(!this.ctx){
       try{
@@ -363,112 +386,64 @@ const Sound = {
         this.ctx = new AC();
       }catch(e){ return false; }
     }
-    if(this.ctx.state === 'suspended'){
-      this.ctx.resume().catch(()=>{});
-    }
+    if(this.ctx.state === 'suspended'){ this.ctx.resume().catch(()=>{}); }
     return !!this.ctx;
   },
-
   noise(duration, filterFreq, gain){
     if(!this.enabled || !this.ensure()) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
+    const ctx = this.ctx; const now = ctx.currentTime;
     const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for(let i=0;i<bufferSize;i++) data[i] = Math.random()*2 - 1;
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = filterFreq;
+    const source = ctx.createBufferSource(); source.buffer = buffer;
+    const filter = ctx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = filterFreq;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(gain, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    source.connect(filter);
-    filter.connect(g);
-    g.connect(ctx.destination);
-    source.start(now);
-    source.stop(now + duration);
+    g.gain.setValueAtTime(gain, now); g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    source.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    source.start(now); source.stop(now + duration);
   },
-
   tone(freq, duration, type, gain, delay){
     if(!this.enabled || !this.ensure()) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime + (delay || 0);
-    const osc = ctx.createOscillator();
-    osc.type = type || 'sine';
+    const ctx = this.ctx; const now = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator(); osc.type = type || 'sine';
     osc.frequency.setValueAtTime(freq, now);
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gain, now + 0.01);
+    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(gain, now + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duration);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + duration);
   },
-
   sweep(freqStart, freqEnd, duration, type, gain){
     if(!this.enabled || !this.ensure()) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.type = type || 'sine';
+    const ctx = this.ctx; const now = ctx.currentTime;
+    const osc = ctx.createOscillator(); osc.type = type || 'sine';
     osc.frequency.setValueAtTime(freqStart, now);
     osc.frequency.exponentialRampToValueAtTime(Math.max(1,freqEnd), now + duration);
     const g = ctx.createGain();
-    g.gain.setValueAtTime(gain, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duration);
+    g.gain.setValueAtTime(gain, now); g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + duration);
   },
-
   play(type){
     if(!this.enabled) return;
     switch(type){
-      case 'tile':
-        // clac: golpe seco + caída de tono
-        this.noise(0.06, 900, 0.35);
-        this.sweep(700, 180, 0.08, 'sine', 0.18);
-        break;
-      case 'pass':
-        // tump grave y suave
-        this.sweep(220, 80, 0.22, 'sine', 0.22);
-        break;
-      case 'draw':
-        // pop ascendente
-        this.sweep(380, 720, 0.09, 'sine', 0.14);
-        break;
-      case 'turn':
-        // dos notas suaves
-        this.tone(660, 0.10, 'sine', 0.14, 0);
-        this.tone(880, 0.14, 'sine', 0.14, 0.09);
-        break;
+      case 'tile': this.noise(0.06, 900, 0.35); this.sweep(700, 180, 0.08, 'sine', 0.18); break;
+      case 'pass': this.sweep(220, 80, 0.22, 'sine', 0.22); break;
+      case 'draw': this.sweep(380, 720, 0.09, 'sine', 0.14); break;
+      case 'turn': this.tone(660, 0.10, 'sine', 0.14, 0); this.tone(880, 0.14, 'sine', 0.14, 0.09); break;
       case 'win':
-        // arpegio mayor ascendente
         this.tone(523, 0.14, 'triangle', 0.20, 0);
         this.tone(659, 0.14, 'triangle', 0.20, 0.11);
         this.tone(784, 0.14, 'triangle', 0.20, 0.22);
         this.tone(1047, 0.42, 'triangle', 0.24, 0.33);
         break;
-      case 'lose':
-        // dos notas descendentes
-        this.tone(440, 0.18, 'triangle', 0.15, 0);
-        this.tone(330, 0.30, 'triangle', 0.15, 0.16);
-        break;
-      case 'click':
-        this.noise(0.03, 2200, 0.10);
-        break;
-      case 'error':
-        this.sweep(320, 160, 0.16, 'square', 0.10);
-        break;
+      case 'lose': this.tone(440, 0.18, 'triangle', 0.15, 0); this.tone(330, 0.30, 'triangle', 0.15, 0.16); break;
+      case 'click': this.noise(0.03, 2200, 0.10); break;
+      case 'error': this.sweep(320, 160, 0.16, 'square', 0.10); break;
     }
   }
 };
-
 function toggleSound(){
   Sound.enabled = !Sound.enabled;
   try{ localStorage.setItem('dominoSound', Sound.enabled ? '1' : '0'); }catch(e){}
@@ -479,10 +454,36 @@ function updateSoundButton(){
   const btn = document.getElementById('soundToggle');
   if(btn) btn.textContent = Sound.enabled ? '🔊' : '🔇';
 }
-
-/* Desbloquear AudioContext con el primer gesto del usuario */
 document.addEventListener('pointerdown', () => { Sound.ensure(); });
 document.addEventListener('keydown', () => { Sound.ensure(); });
+
+/* ============ WAKE LOCK (pantalla encendida) ============ */
+let wakeLock = null;
+
+async function requestWakeLock(){
+  if(!('wakeLock' in navigator)) return;
+  if(wakeLock) return;
+  try{
+    if(document.visibilityState !== 'visible') return;
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+  }catch(e){
+    /* Permiso denegado, contexto no seguro o no soportado: silencioso */
+  }
+}
+
+function releaseWakeLock(){
+  if(wakeLock){
+    try{ wakeLock.release(); }catch(e){}
+    wakeLock = null;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && currentScreen === 'game' && G){
+    requestWakeLock();
+  }
+});
 
 /* ============ CONSTANTES ============ */
 const TILES = [];
@@ -497,60 +498,47 @@ const PIPS = {
 let G=null, MODE='local', LOCAL_TYPE='ia', MY=-1;
 let sb=null, gameId=null, pollTimer=null;
 let adminOpen=false, adminAuthed=false, adminFetching=false;
-let currentScreen='menu', pendingTile=null, createMaxPlayers=2;
+let currentScreen='menu', pendingTile=null, createMaxPlayers=2, createTeamMode=false;
 let prevBoardIds=[], prevBoardLen=0;
 let autoPassTimer=null;
 let winOverlayDismissed=false;
 
-/* Seguimiento para sonidos */
 let sndInit=false, sndBoardLen=0, sndPassCount=0, sndPileLen=0, sndTurn=-1, sndStatus='';
-
 function resetSoundTracking(){
-  sndInit=false;
-  sndBoardLen=0; sndPassCount=0; sndPileLen=0; sndTurn=-1; sndStatus='';
+  sndInit=false; sndBoardLen=0; sndPassCount=0; sndPileLen=0; sndTurn=-1; sndStatus='';
 }
 
-function detectSoundEvents(){
-  if(!G) return;
-  const curBoardLen = G.board.length;
-  const curPassCount = G.passCount || 0;
-  const curPileLen = G.pile.length;
+/* ============ EQUIPOS ============ */
+function getTeamOf(idx){ return idx % 2; }
+function teamChar(t){ return t===0 ? 'A' : 'B'; }
+function teamName(t){ return t===0 ? 'Pareja A' : 'Pareja B'; }
 
-  if(!sndInit){
-    sndBoardLen = curBoardLen;
-    sndPassCount = curPassCount;
-    sndPileLen = curPileLen;
-    sndTurn = G.turn;
-    sndStatus = G.status;
-    sndInit = true;
-    return;
+/* ============ ORDENAR MANO ============ */
+function sortComparator(a,b){
+  const aD = (a.a === a.b) ? 0 : 1;
+  const bD = (b.a === b.b) ? 0 : 1;
+  if(aD !== bD) return aD - bD;         /* dobles primero */
+  const ap = a.a + a.b;
+  const bp = b.a + b.b;
+  if(ap !== bp) return ap - bp;         /* luego por pips */
+  return a.a - b.a;                     /* empate: por valor menor */
+}
+function sortMyHand(){
+  if(!G || !G.players) return;
+  const idx = (MODE === 'online') ? MY : G.turn;
+  if(idx < 0 || !G.players[idx]) return;
+  const p = G.players[idx];
+  if(!p.hand || p.hand.length <= 1) return;
+
+  p.hand.sort(sortComparator);
+
+  Sound.play('click');
+  render();
+
+  /* Solo sincronizamos si es mi turno (evita conflictos de versión) */
+  if(MODE === 'online' && G.turn === MY){
+    syncState();
   }
-
-  /* Ficha colocada */
-  if(curBoardLen > sndBoardLen) Sound.play('tile');
-
-  /* Robo del pozo */
-  if(curPileLen < sndPileLen && G.status === 'playing') Sound.play('draw');
-
-  /* Pase */
-  if(curPassCount > sndPassCount) Sound.play('pass');
-
-  /* Turno del jugador */
-  if(MODE === 'online' && G.status === 'playing' && G.turn === MY && sndTurn !== MY){
-    Sound.play('turn');
-  }
-
-  /* Fin de partida */
-  if(G.status === 'finished' && sndStatus !== 'finished'){
-    const iWon = MODE === 'online' ? (G.winner === MY) : true;
-    Sound.play(iWon ? 'win' : 'lose');
-  }
-
-  sndBoardLen = curBoardLen;
-  sndPassCount = curPassCount;
-  sndPileLen = curPileLen;
-  sndTurn = G.turn;
-  sndStatus = G.status;
 }
 
 /* ============ UTILIDADES ============ */
@@ -564,38 +552,35 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   currentScreen=id;
+  if(id === 'game'){
+    requestWakeLock();
+  } else {
+    releaseWakeLock();
+  }
 }
-
 let toastTimer=null;
 function showToast(msg){
   if(toastTimer) clearTimeout(toastTimer);
   let el=document.getElementById('toastEl');
-  if(!el){
-    el=document.createElement('div');
-    el.id='toastEl';
-    el.className='toast';
-    document.body.appendChild(el);
-  }
+  if(!el){ el=document.createElement('div'); el.id='toastEl'; el.className='toast'; document.body.appendChild(el); }
   el.textContent=msg;
   requestAnimationFrame(()=>el.classList.add('show'));
   toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
 }
-
 function updateConnStatus(msg, cls){
   const el=document.getElementById('connStatus');
   if(!el) return;
-  el.textContent=msg||'';
-  el.className=cls||'';
+  el.textContent=msg||''; el.className=cls||'';
 }
 
-function newGame(names){
+function newGame(names, teamMode){
   const tiles=TILES.map(t=>({...t}));
   shuffle(tiles);
   const players=names.map(n=>({name:n,connected:true,hand:tiles.splice(0,7)}));
   const st=determineStart(players);
   return {players,pile:tiles,board:[],leftValue:null,rightValue:null,
-    turn:st,status:'playing',winner:null,passCount:0,version:0,maxPlayers:names.length,
-    rematch:[]};
+    turn:st,status:'playing',winner:null,winnerTeam:null,passCount:0,version:0,
+    maxPlayers:names.length,rematch:[],teamMode:!!teamMode};
 }
 function determineStart(players){
   let st=0,best=-1;
@@ -627,7 +612,12 @@ function play(state,playerIdx,tileId,side){
     else{state.board.push({id:tile.id,a:tile.b,b:tile.a});state.rightValue=tile.a}
   }
   state.passCount=0;
-  if(p.hand.length===0){state.status='finished';state.winner=playerIdx;return true}
+  if(p.hand.length===0){
+    state.status='finished';
+    state.winner=playerIdx;
+    state.winnerTeam = state.teamMode ? getTeamOf(playerIdx) : null;
+    return true;
+  }
   state.turn=(playerIdx+1)%state.players.length;
   return true;
 }
@@ -644,19 +634,28 @@ function passTurn(state,playerIdx){
   state.passCount++;
   if(state.passCount>=state.players.length){
     state.status='finished';
-    let best=0,bestPips=Infinity;
-    for(let i=0;i<state.players.length;i++){
-      const p=state.players[i].hand.reduce((s,t)=>s+pips(t),0);
-      if(p<bestPips){bestPips=p;best=i}
+    if(state.teamMode){
+      let t0=0,t1=0;
+      state.players.forEach((p,i)=>{
+        const pp=p.hand.reduce((s,t)=>s+pips(t),0);
+        if(i%2===0) t0+=pp; else t1+=pp;
+      });
+      state.winnerTeam = t0<=t1 ? 0 : 1;
+      state.winner = state.players.findIndex((p,i)=>i%2===state.winnerTeam);
+    } else {
+      let best=0,bestPips=Infinity;
+      for(let i=0;i<state.players.length;i++){
+        const p=state.players[i].hand.reduce((s,t)=>s+pips(t),0);
+        if(p<bestPips){bestPips=p;best=i}
+      }
+      state.winner=best;
+      state.winnerTeam=null;
     }
-    state.winner=best;
   } else state.turn=(playerIdx+1)%state.players.length;
   return true;
 }
 
-function cancelAutoPass(){
-  if(autoPassTimer){clearTimeout(autoPassTimer);autoPassTimer=null}
-}
+function cancelAutoPass(){ if(autoPassTimer){clearTimeout(autoPassTimer);autoPassTimer=null} }
 function scheduleAutoPass(){
   if(autoPassTimer) return;
   if(!G||G.status!=='playing') return;
@@ -665,17 +664,14 @@ function scheduleAutoPass(){
   if(!p||!p.connected) return;
   const playable=p.hand.some(t=>canPlay(G,t));
   if(playable||G.pile.length>0) return;
-
   if(MODE==='online'&&idx!==MY) return;
   if(MODE==='local'&&LOCAL_TYPE==='ia'&&p.name==='IA') return;
-
   const statusEl=document.getElementById('status');
   const isMe=(MODE==='online'&&idx===MY)||(MODE==='local'&&LOCAL_TYPE!=='ia');
   if(statusEl){
     statusEl.textContent=isMe?'⏭️ Sin jugadas — pasando turno...':`⏭️ ${p.name} pasa turno...`;
     statusEl.className='auto-pass';
   }
-
   autoPassTimer=setTimeout(()=>{
     autoPassTimer=null;
     if(!G||G.status!=='playing'||G.turn!==idx) return;
@@ -750,7 +746,6 @@ function getRematchStatusText(){
   const names=rematch.map(i=>G.players[i].name).join(', ');
   return `Quieren revancha: ${names} (${voted}/${total})`;
 }
-
 function checkRematchComplete(){
   if(!G||G.status!=='finished') return false;
   const connectedIndices=[];
@@ -758,8 +753,8 @@ function checkRematchComplete(){
   const rematch=G.rematch||[];
   return connectedIndices.every(i=>rematch.includes(i));
 }
-
 function resetGameForRematch(){
+  const wasTeamMode = G.teamMode;
   const tiles=TILES.map(t=>({...t}));
   shuffle(tiles);
   G.players.forEach(p=>{p.hand=tiles.splice(0,7)});
@@ -770,15 +765,16 @@ function resetGameForRematch(){
   G.turn=determineStart(G.players);
   G.status='playing';
   G.winner=null;
+  G.winnerTeam=null;
   G.passCount=0;
   G.rematch=[];
+  G.teamMode=wasTeamMode;
   prevBoardIds=[];
   prevBoardLen=0;
   winOverlayDismissed=false;
   cancelAutoPass();
   resetSoundTracking();
 }
-
 async function requestRematch(){
   if(!G||G.status!=='finished') return;
   if(MODE==='online'){
@@ -797,7 +793,6 @@ async function requestRematch(){
     render();
   }
 }
-
 async function forceRematch(){
   if(!G||G.status!=='finished') return;
   if(MODE!=='online') return;
@@ -806,6 +801,36 @@ async function forceRematch(){
   await syncState();
   render();
   showToast('¡Nueva partida forzada!');
+}
+
+function detectSoundEvents(){
+  if(!G) return;
+  const curBoardLen = G.board.length;
+  const curPassCount = G.passCount || 0;
+  const curPileLen = G.pile.length;
+  if(!sndInit){
+    sndBoardLen = curBoardLen; sndPassCount = curPassCount; sndPileLen = curPileLen;
+    sndTurn = G.turn; sndStatus = G.status; sndInit = true; return;
+  }
+  if(curBoardLen > sndBoardLen) Sound.play('tile');
+  if(curPileLen < sndPileLen && G.status === 'playing') Sound.play('draw');
+  if(curPassCount > sndPassCount) Sound.play('pass');
+  if(MODE === 'online' && G.status === 'playing' && G.turn === MY && sndTurn !== MY) Sound.play('turn');
+  if(G.status === 'finished' && sndStatus !== 'finished'){
+    let iWon;
+    if(MODE === 'online'){
+      if(G.teamMode && G.winnerTeam !== null){
+        iWon = (MY % 2) === G.winnerTeam;
+      } else {
+        iWon = G.winner === MY;
+      }
+    } else {
+      iWon = true;
+    }
+    Sound.play(iWon ? 'win' : 'lose');
+  }
+  sndBoardLen = curBoardLen; sndPassCount = curPassCount; sndPileLen = curPileLen;
+  sndTurn = G.turn; sndStatus = G.status;
 }
 
 function render(){
@@ -822,14 +847,82 @@ function render(){
 
   if(G.status==='finished'){
     statusEl.className='win';
-    const w=G.winner!==null?G.players[G.winner].name:'—';
-    const isWinner=MODE==='online'&&G.winner===MY;
-    statusEl.textContent=isWinner?'🏆 ¡Ganaste!':`🏆 Ganó ${w}`;
+
+    const totalPips=G.players.map(p=>p.hand.reduce((s,t)=>s+pips(t),0));
+    let winnerPts=0;
+    let winningTeam=null;
+    let isWinner;
+
+    if(MODE==='online'){
+      if(G.teamMode && G.winnerTeam!==null){
+        winningTeam=G.winnerTeam;
+        const loserTeam=1-winningTeam;
+        for(let i=0;i<G.players.length;i++){
+          if(i%2===loserTeam) winnerPts += totalPips[i];
+        }
+        isWinner=(MY%2)===winningTeam;
+      } else if(G.winner!==null){
+        for(let i=0;i<G.players.length;i++){
+          if(i!==G.winner) winnerPts += totalPips[i];
+        }
+        isWinner=G.winner===MY;
+      } else isWinner=false;
+    } else {
+      if(G.winner!==null){
+        for(let i=0;i<G.players.length;i++){
+          if(i!==G.winner) winnerPts += totalPips[i];
+        }
+      }
+      isWinner=true;
+    }
+
+    const ptsLabel=`+${winnerPts} punto${winnerPts!==1?'s':''}`;
+
+    let titleText, statusText, winHtml='';
+    if(G.teamMode && winningTeam!==null){
+      const tc=teamChar(winningTeam);
+      if(isWinner){
+        titleText='🏆 ¡Ganó tu pareja!';
+        statusText=`🏆 ¡Ganó tu pareja! ${ptsLabel}`;
+      } else {
+        titleText=`🏆 Ganó Pareja ${tc}`;
+        statusText=`🏆 Ganó Pareja ${tc} ${ptsLabel}`;
+      }
+      winHtml=`<div style="font-size:1.15rem;color:var(--gold2);font-weight:800;margin:6px 0 12px">Pareja ${tc} gana <span style="font-size:1.5rem">+${winnerPts}</span> punto${winnerPts!==1?'s':''}</div>`;
+      winHtml+='<div class="small" style="line-height:1.8">';
+      winHtml+='<div style="color:var(--muted);margin-bottom:4px">Puntos de la pareja perdedora:</div>';
+      const loserTeam=1-winningTeam;
+      winHtml+=G.players.map((p,i)=>{
+        if(i%2!==loserTeam) return null;
+        const pts=totalPips[i];
+        return `<b>${p.name}</b>: ${pts} punto${pts!==1?'s':''}`;
+      }).filter(Boolean).join('<br>');
+      winHtml+='</div>';
+    } else {
+      const w=G.winner!==null?G.players[G.winner].name:'—';
+      if(isWinner){
+        titleText='🏆 ¡Ganaste!';
+        statusText=`🏆 ¡Ganaste! ${ptsLabel}`;
+      } else {
+        titleText=`🏆 Ganó ${w}`;
+        statusText=`🏆 Ganó ${w} ${ptsLabel}`;
+      }
+      winHtml=`<div style="font-size:1.15rem;color:var(--gold2);font-weight:800;margin:6px 0 12px">${w} gana <span style="font-size:1.5rem">+${winnerPts}</span> punto${winnerPts!==1?'s':''}</div>`;
+      winHtml+='<div class="small" style="line-height:1.8">';
+      winHtml+='<div style="color:var(--muted);margin-bottom:4px">Puntos en manos restantes:</div>';
+      winHtml+=G.players.map((p,i)=>{
+        if(i===G.winner) return null;
+        const pts=totalPips[i];
+        return `<b>${p.name}</b>: ${pts} punto${pts!==1?'s':''}`;
+      }).filter(Boolean).join('<br>');
+      winHtml+='</div>';
+    }
+
+    statusEl.textContent=statusText;
 
     const winOverlay=document.getElementById('winOverlay');
-    const totalPips=G.players.map(p=>p.hand.reduce((s,t)=>s+pips(t),0));
-    document.getElementById('winTitle').textContent=isWinner?'🏆 ¡Ganaste!':`🏆 Ganó ${w}`;
-    document.getElementById('winText').innerHTML='Puntos restantes:<br>'+G.players.map((p,i)=>`<b>${p.name}</b>: ${totalPips[i]}`).join('<br>');
+    document.getElementById('winTitle').textContent=titleText;
+    document.getElementById('winText').innerHTML=winHtml;
 
     const rematchStatusEl=document.getElementById('rematchStatus');
     if(rematchStatusEl) rematchStatusEl.textContent=getRematchStatusText();
@@ -851,7 +944,15 @@ function render(){
   } else if(!autoPassTimer){
     statusEl.className='';
     const mine=canAct();
-    statusEl.textContent=mine?'🎯 Tu turno':'⏳ Turno de '+G.players[G.turn].name;
+    if(G.teamMode){
+      const team=G.turn%2;
+      const tc=teamChar(team);
+      statusEl.textContent = mine
+        ? `🎯 Tu turno · Pareja ${tc}`
+        : `⏳ Turno de ${G.players[G.turn].name} · Pareja ${tc}`;
+    } else {
+      statusEl.textContent=mine?'🎯 Tu turno':'⏳ Turno de '+G.players[G.turn].name;
+    }
     if(mine) statusEl.classList.add('mine');
   }
 
@@ -896,17 +997,27 @@ function render(){
   G.players.forEach((p,i)=>{
     if(!p.connected&&MODE==='online') return;
     const d=document.createElement('div');
-    d.className='pcard'+(i===G.turn&&G.status==='playing'?' active':'');
+    let cls='pcard';
+    if(i===G.turn&&G.status==='playing') cls+=' active';
+    if(G.teamMode) cls+=' team-'+(i%2);
+    d.className=cls;
     const isMe=(MODE==='online'&&i===MY);
-    const nameHtml=isMe?'<span class="pn">Tú</span>':`<span class="pn">${p.name}</span>`;
+    const nameText=isMe?'Tú':p.name;
+    let nameArea;
+    if(G.teamMode){
+      const tc=teamChar(i%2);
+      nameArea=`<span class="name-area"><span class="team-badge team-${i%2}">${tc}</span><span class="pn">${nameText}</span></span>`;
+    } else {
+      nameArea=`<span class="pn">${nameText}</span>`;
+    }
     if(MODE==='online' && !isMe){
       let back='';
       const show=Math.min(p.hand.length,3);
       for(let k=0;k<show;k++) back+='<span class="mini-back-tile"></span>';
       if(p.hand.length>3) back+=`<span class="more">+${p.hand.length-3}</span>`;
-      d.innerHTML=`${nameHtml}<span class="hidden-preview">${back}</span>`;
+      d.innerHTML=`${nameArea}<span class="hidden-preview">${back}</span>`;
     } else {
-      d.innerHTML=`${nameHtml}<span class="pc">${p.hand.length} fichas</span>`;
+      d.innerHTML=`${nameArea}<span class="pc">${p.hand.length} fichas</span>`;
     }
     playersEl.appendChild(d);
   });
@@ -924,7 +1035,14 @@ function render(){
       handEl.appendChild(el);
     });
   }
-  document.getElementById('handLbl').textContent = MODE==='online'?'Tu mano':(G.players[G.turn].name+' — mano actual');
+  const wrap=document.getElementById('myHandWrap');
+  wrap.classList.remove('team-0','team-1');
+  if(G.teamMode && MODE==='online'){
+    wrap.classList.add('team-'+(MY%2));
+    document.getElementById('handLbl').textContent=`Tu mano · Pareja ${teamChar(MY%2)}`;
+  } else {
+    document.getElementById('handLbl').textContent = MODE==='online'?'Tu mano':(G.players[G.turn].name+' — mano actual');
+  }
 
   const actionsEl=document.getElementById('actions');
   actionsEl.innerHTML='';
@@ -964,8 +1082,6 @@ function render(){
 
   if(adminOpen) renderAdmin();
   scheduleAutoPass();
-
-  /* Detectar cambios y reproducir sonidos */
   detectSoundEvents();
 }
 
@@ -1007,7 +1123,7 @@ function startLocal(type){
   cancelAutoPass();
   LOCAL_TYPE=type;MODE='local';
   const names=type==='ia'?['Tú','IA']:['Jugador 1','Jugador 2'];
-  G=newGame(names);
+  G=newGame(names, false);
   prevBoardIds=[];prevBoardLen=0;
   winOverlayDismissed=false;
   resetSoundTracking();
@@ -1035,6 +1151,28 @@ function pickPlayers(n){
     if(x===n){b.style.background='linear-gradient(145deg,#f59e0b,#b45309)';b.style.color='#000';b.style.borderColor='#fbbf24';b.style.fontWeight='800'}
     else{b.style.background='';b.style.color='';b.style.borderColor='';b.style.fontWeight=''}
   });
+  const row=document.getElementById('teamModeRow');
+  if(row){ row.style.display = n===4 ? 'flex' : 'none'; }
+  if(n!==4) createTeamMode=false;
+  updateTeamModeButtons();
+}
+function pickTeamMode(on){
+  createTeamMode=on;
+  updateTeamModeButtons();
+}
+function updateTeamModeButtons(){
+  const solo=document.getElementById('pickSolo');
+  const teams=document.getElementById('pickTeams');
+  if(!solo||!teams) return;
+  if(createTeamMode){
+    teams.style.background='linear-gradient(145deg,#f59e0b,#b45309)';
+    teams.style.color='#000';teams.style.borderColor='#fbbf24';teams.style.fontWeight='800';
+    solo.style.background='';solo.style.color='';solo.style.borderColor='';solo.style.fontWeight='';
+  } else {
+    solo.style.background='linear-gradient(145deg,#f59e0b,#b45309)';
+    solo.style.color='#000';solo.style.borderColor='#fbbf24';solo.style.fontWeight='800';
+    teams.style.background='';teams.style.color='';teams.style.borderColor='';teams.style.fontWeight='';
+  }
 }
 async function createGame(){
   const msg=document.getElementById('createMsg');msg.textContent='';
@@ -1044,7 +1182,10 @@ async function createGame(){
     const code=Math.random().toString(36).substring(2,8).toUpperCase();
     const players=[];
     for(let i=0;i<createMaxPlayers;i++) players.push({name:i===0?hostName:('Jugador '+(i+1)),connected:i===0,hand:[]});
-    const state={players,pile:[],board:[],leftValue:null,rightValue:null,turn:0,status:'waiting',winner:null,passCount:0,version:0,maxPlayers:createMaxPlayers,rematch:[]};
+    const teamMode = (createMaxPlayers===4) ? createTeamMode : false;
+    const state={players,pile:[],board:[],leftValue:null,rightValue:null,turn:0,
+      status:'waiting',winner:null,winnerTeam:null,passCount:0,version:0,
+      maxPlayers:createMaxPlayers,rematch:[],teamMode:teamMode};
     const {error}=await sb.from('games').insert({id:code,state});
     if(error) throw error;
     gameId=code;MY=0;G=state;MODE='online';
@@ -1071,6 +1212,7 @@ async function joinGame(){
     state.players[seat].name=name;state.players[seat].connected=true;
     state.version=(state.version||0)+1;
     if(!state.rematch) state.rematch=[];
+    if(typeof state.teamMode!=='boolean') state.teamMode=false;
     const filled=state.players.filter(p=>p.connected).length;
     if(filled===state.maxPlayers){
       const tiles=TILES.map(t=>({...t}));shuffle(tiles);
@@ -1097,26 +1239,19 @@ function subscribe(){
     if(!gameId||!sb||MODE!=='online'||!G) return;
     try{
       const {data,error}=await sb.from('games').select('state').eq('id',gameId).maybeSingle();
-      if(error){
-        console.error('[poll] error:',error);
-        updateConnStatus('❌ '+error.message,'err');
-        return;
-      }
+      if(error){ console.error('[poll] error:',error); updateConnStatus('❌ '+error.message,'err'); return; }
       if(!data){updateConnStatus('❌ Sala no encontrada','err');return}
       let ns=data.state;
       if(typeof ns==='string'){try{ns=JSON.parse(ns)}catch(e){return}}
       if(!ns) return;
       const srvV=ns.version||0;
       const myV=G.version||0;
-      if(srvV<=myV){
-        updateConnStatus(`✅ v${myV} · srv v${srvV}`,'ok');
-        return;
-      }
-      console.log('[poll] actualizando',{myV,srvV});
+      if(srvV<=myV){ updateConnStatus(`✅ v${myV} · srv v${srvV}`,'ok'); return; }
       const oldPassCount=G.passCount||0;
       const newPassCount=ns.passCount||0;
       G=ns;
       if(!G.rematch) G.rematch=[];
+      if(typeof G.teamMode!=='boolean') G.teamMode=false;
       if(currentScreen==='waiting'&&G.status==='playing'){
         prevBoardIds=[];prevBoardLen=0;
         resetSoundTracking();
@@ -1162,6 +1297,7 @@ async function manualRefresh(){
     if(ns && (ns.version||0)>(G.version||0)){
       G=ns;
       if(!G.rematch) G.rematch=[];
+      if(typeof G.teamMode!=='boolean') G.teamMode=false;
       if(currentScreen==='waiting'&&G.status==='playing'){
         prevBoardIds=[];prevBoardLen=0;
         resetSoundTracking();
@@ -1193,8 +1329,9 @@ function renderWaiting(){
     const row=document.createElement('div');
     row.className='seat-row';
     const hostBadge=i===0?'<span class="seat-badge host">HOST</span>':'';
-    if(p.connected) row.innerHTML=`<div class="seat-ic on">${i+1}</div><div class="seat-name">${p.name}</div>${hostBadge}`;
-    else row.innerHTML=`<div class="seat-ic">${i+1}</div><div class="seat-name wait">Esperando jugador...</div>`;
+    const teamInfo = G.teamMode ? ` <span style="color:${i%2===0?'#fbbf24':'#818cf8'};font-weight:800">· ${teamChar(i%2)}</span>` : '';
+    if(p.connected) row.innerHTML=`<div class="seat-ic on">${i+1}</div><div class="seat-name">${p.name}${teamInfo}</div>${hostBadge}`;
+    else row.innerHTML=`<div class="seat-ic">${i+1}</div><div class="seat-name wait">Esperando jugador...${teamInfo}</div>`;
     el.appendChild(row);
   });
 }
@@ -1239,16 +1376,16 @@ function closeAdmin(){
 async function renderAdmin(){
   const c=document.getElementById('adminContent');
   if(!c) return;
-
   if(G){
-    let html=`<p class="small" style="text-align:center;margin-bottom:12px">Sala: <b>${gameId||'local'}</b> · Turno: <b>${G.players[G.turn]?.name||'—'}</b> · Estado: <b>${G.status}</b></p>`;
+    let html=`<p class="small" style="text-align:center;margin-bottom:12px">Sala: <b>${gameId||'local'}</b> · Turno: <b>${G.players[G.turn]?.name||'—'}</b> · Estado: <b>${G.status}</b>${G.teamMode?' · <b>2 vs 2</b>':''}</p>`;
     G.players.forEach((p,i)=>{
       if(!p.connected && MODE==='online') return;
       const isTurn=i===G.turn;
       const handLen=(p.hand&&p.hand.length)||0;
+      const teamTag = G.teamMode ? ` <span class="badge" style="background:${i%2===0?'linear-gradient(145deg,#fbbf24,#d97706)':'linear-gradient(145deg,#818cf8,#4f46e5)'};color:${i%2===0?'#000':'#fff'}">${teamChar(i%2)}</span>` : '';
       html+=`<div class="admin-player">
         <div class="admin-name">
-          <span>${p.name}${isTurn?' <span class="badge">TURNO</span>':''}</span>
+          <span>${p.name}${teamTag}${isTurn?' <span class="badge">TURNO</span>':''}</span>
           <span class="small">${handLen} fichas</span>
         </div>
         <div class="admin-tiles" id="adminTiles${i}"></div>
@@ -1259,15 +1396,11 @@ async function renderAdmin(){
       if(!p.connected && MODE==='online') return;
       const cont=document.getElementById('adminTiles'+i);
       if(!cont) return;
-      if(!p.hand||p.hand.length===0){
-        cont.innerHTML='<span class="small">Sin fichas</span>';
-        return;
-      }
+      if(!p.hand||p.hand.length===0){ cont.innerHTML='<span class="small">Sin fichas</span>'; return; }
       p.hand.forEach(t=>cont.appendChild(makeTileEl(t)));
     });
     return;
   }
-
   if(adminFetching) return;
   if(!sb){
     c.innerHTML='<p style="text-align:center;color:var(--muted)">Sin conexión a Supabase. Crea o únete a una sala primero.</p>';
@@ -1275,40 +1408,37 @@ async function renderAdmin(){
   }
   adminFetching=true;
   c.innerHTML='<p style="text-align:center;color:var(--muted)">Consultando Supabase...</p>';
-
   try{
     const {data,error}=await sb.from('games').select('id,state').order('updated_at',{ascending:false}).limit(5);
     if(error) throw error;
     if(!data||data.length===0){
       c.innerHTML='<p style="text-align:center;color:var(--muted)">No hay partidas en Supabase</p>';
-      adminFetching=false;
-      return;
+      adminFetching=false; return;
     }
-
     const games=[];
     data.forEach(g=>{
       let st=g.state;
       if(typeof st==='string'){try{st=JSON.parse(st)}catch(e){st=null}}
       if(!st) return;
-      const players=(st.players||[]).filter(p=>p.connected);
-      games.push({id:g.id, state:st, players});
+      games.push({id:g.id, state:st});
     });
-
     let html=`<p class="small" style="text-align:center;margin-bottom:10px">Últimas ${games.length} partida(s) en Supabase</p>`;
-    games.forEach(({id,state,players})=>{
+    games.forEach(({id,state})=>{
+      const modeTag = state.teamMode ? ' · 2 vs 2' : '';
       html+=`<div class="admin-player">
         <div class="admin-name">
-          <span>🏠 Sala ${id}</span>
+          <span>🏠 Sala ${id}${modeTag}</span>
           <span class="small">${state.status||'?'} · v${state.version||0}</span>
         </div>`;
-      if(players.length===0){
-        html+=`<p class="small">Sin jugadores conectados</p>`;
-      }
-      players.forEach((p,i)=>{
+      const connected=(state.players||[]).filter(p=>p.connected).length;
+      if(connected===0){ html+=`<p class="small">Sin jugadores conectados</p>`; }
+      (state.players||[]).forEach((p,i)=>{
+        if(!p.connected) return;
         const isTurn=state.turn===i;
         const handLen=(p.hand&&p.hand.length)||0;
+        const teamTag = state.teamMode ? ` <span class="badge" style="background:${i%2===0?'linear-gradient(145deg,#fbbf24,#d97706)':'linear-gradient(145deg,#818cf8,#4f46e5)'};color:${i%2===0?'#000':'#fff'}">${teamChar(i%2)}</span>` : '';
         html+=`<div class="admin-name" style="margin-top:10px;margin-bottom:6px">
-          <span>${p.name}${isTurn?' <span class="badge">TURNO</span>':''}</span>
+          <span>${p.name}${teamTag}${isTurn?' <span class="badge">TURNO</span>':''}</span>
           <span class="small">${handLen} fichas</span>
         </div>
         <div class="admin-tiles" id="adminTiles_${id}_${i}"></div>`;
@@ -1316,15 +1446,12 @@ async function renderAdmin(){
       html+=`</div>`;
     });
     c.innerHTML=html;
-
-    games.forEach(({id,state,players})=>{
-      players.forEach((p,i)=>{
+    games.forEach(({id,state})=>{
+      (state.players||[]).forEach((p,i)=>{
+        if(!p.connected) return;
         const cont=document.getElementById(`adminTiles_${id}_${i}`);
         if(!cont) return;
-        if(!p.hand||p.hand.length===0){
-          cont.innerHTML='<span class="small">Sin fichas</span>';
-          return;
-        }
+        if(!p.hand||p.hand.length===0){ cont.innerHTML='<span class="small">Sin fichas</span>'; return; }
         p.hand.forEach(t=>cont.appendChild(makeTileEl(t)));
       });
     });
@@ -1336,6 +1463,7 @@ async function renderAdmin(){
 
 function backToMenu(){
   cancelAutoPass();
+  releaseWakeLock();
   if(pollTimer){clearInterval(pollTimer);pollTimer=null}
   G=null;MODE='local';gameId=null;MY=-1;
   adminOpen=false;adminAuthed=false;adminFetching=false;
@@ -1352,12 +1480,11 @@ function closeWin(){
   winOverlayDismissed=true;
 }
 
-/* ============ INICIO ============ */
 pickPlayers(2);
+updateTeamModeButtons();
 setupAdminTrigger(document.getElementById('menuTitle'));
 setupAdminTrigger(document.getElementById('status'));
 
-/* Preferencia de sonido guardada */
 try{
   const saved = localStorage.getItem('dominoSound');
   if(saved === '0') Sound.enabled = false;

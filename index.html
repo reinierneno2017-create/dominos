@@ -457,9 +457,8 @@ function updateSoundButton(){
 document.addEventListener('pointerdown', () => { Sound.ensure(); });
 document.addEventListener('keydown', () => { Sound.ensure(); });
 
-/* ============ WAKE LOCK (pantalla encendida) ============ */
+/* ============ WAKE LOCK ============ */
 let wakeLock = null;
-
 async function requestWakeLock(){
   if(!('wakeLock' in navigator)) return;
   if(wakeLock) return;
@@ -467,18 +466,14 @@ async function requestWakeLock(){
     if(document.visibilityState !== 'visible') return;
     wakeLock = await navigator.wakeLock.request('screen');
     wakeLock.addEventListener('release', () => { wakeLock = null; });
-  }catch(e){
-    /* Permiso denegado, contexto no seguro o no soportado: silencioso */
-  }
+  }catch(e){}
 }
-
 function releaseWakeLock(){
   if(wakeLock){
     try{ wakeLock.release(); }catch(e){}
     wakeLock = null;
   }
 }
-
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && currentScreen === 'game' && G){
     requestWakeLock();
@@ -517,15 +512,23 @@ function teamName(t){ return t===0 ? 'Pareja A' : 'Pareja B'; }
 function sortComparator(a,b){
   const aD = (a.a === a.b) ? 0 : 1;
   const bD = (b.a === b.b) ? 0 : 1;
-  if(aD !== bD) return aD - bD;         /* dobles primero */
+  if(aD !== bD) return aD - bD;
   const ap = a.a + a.b;
   const bp = b.a + b.b;
-  if(ap !== bp) return ap - bp;         /* luego por pips */
-  return a.a - b.a;                     /* empate: por valor menor */
+  if(ap !== bp) return ap - bp;
+  return a.a - b.a;
 }
 function sortMyHand(){
   if(!G || !G.players) return;
-  const idx = (MODE === 'online') ? MY : G.turn;
+  let idx;
+  if(MODE === 'online'){
+    idx = MY;
+  } else if(MODE === 'local' && LOCAL_TYPE === 'ia'){
+    if(G.turn !== 0) return;
+    idx = 0;
+  } else {
+    idx = G.turn;
+  }
   if(idx < 0 || !G.players[idx]) return;
   const p = G.players[idx];
   if(!p.hand || p.hand.length <= 1) return;
@@ -535,7 +538,6 @@ function sortMyHand(){
   Sound.play('click');
   render();
 
-  /* Solo sincronizamos si es mi turno (evita conflictos de versión) */
   if(MODE === 'online' && G.turn === MY){
     syncState();
   }
@@ -1127,7 +1129,8 @@ function startLocal(type){
   prevBoardIds=[];prevBoardLen=0;
   winOverlayDismissed=false;
   resetSoundTracking();
-  showScreen('game');render();
+  showScreen('game');
+  afterAction();  /* Antes era render() — así disparamos la IA si empieza ella */
 }
 
 async function initSupabase(){
@@ -1239,6 +1242,8 @@ function subscribe(){
     if(!gameId||!sb||MODE!=='online'||!G) return;
     try{
       const {data,error}=await sb.from('games').select('state').eq('id',gameId).maybeSingle();
+      /* Revalidar G tras el await: si el usuario salió al menú mientras esperábamos, G puede ser null */
+      if(!G) return;
       if(error){ console.error('[poll] error:',error); updateConnStatus('❌ '+error.message,'err'); return; }
       if(!data){updateConnStatus('❌ Sala no encontrada','err');return}
       let ns=data.state;
@@ -1274,6 +1279,7 @@ function subscribe(){
 
 async function syncState(){
   if(MODE!=='online'||!sb||!gameId) return;
+  if(!G) return;
   G.version=(G.version||0)+1;
   const {error}=await sb.from('games').update({state:G,updated_at:new Date().toISOString()}).eq('id',gameId);
   if(error){
@@ -1290,6 +1296,7 @@ async function manualRefresh(){
   updateConnStatus('🔄 Actualizando manualmente...','');
   try{
     const {data,error}=await sb.from('games').select('state').eq('id',gameId).maybeSingle();
+    if(!G) return;
     if(error){updateConnStatus('❌ '+error.message,'err');showToast('Error: '+error.message);return}
     if(!data){updateConnStatus('❌ Sala no encontrada','err');return}
     let ns=data.state;
